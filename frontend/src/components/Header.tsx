@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
-import { ArrowUpRight, Camera, History, House } from 'lucide-react';
+import { ArrowUpRight, Camera, History, House, Brain, Package } from 'lucide-react';
 import { ViewType } from '../types';
 
 interface HeaderProps {
@@ -19,14 +19,21 @@ interface NavItemProps {
   compact: boolean;
 }
 
-const icons = { home: House, upload: Camera, history: History };
+const icons = { 
+  home: House, 
+  upload: Camera, 
+  history: History,
+  explainable: Brain,
+  multi: Package,
+  results: Camera
+};
 
 const NavItem: React.FC<NavItemProps> = ({ label, view, active, number, count, onNavigate, compact }) => {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const springX = useSpring(x, { stiffness: 240, damping: 18, mass: 0.25 });
   const springY = useSpring(y, { stiffness: 240, damping: 18, mass: 0.25 });
-  const Icon = icons[view === 'results' ? 'upload' : view as keyof typeof icons];
+  const Icon = icons[view as keyof typeof icons] || Camera; // Fallback to Camera if undefined
 
   const handlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType !== 'mouse') return;
