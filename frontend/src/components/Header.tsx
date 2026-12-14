@@ -117,15 +117,13 @@ const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, mealCount }) =
           <nav aria-label="Main navigation" className="flex items-center gap-0.5 rounded-full border border-white/[0.07] bg-black/25 p-0.5 sm:gap-1 sm:p-1">
             {links.map((link) => <NavItem key={link.view} {...link} onNavigate={onNavigate} compact={compact} />)}
             
-            {/* Advanced Features (shown on larger screens) */}
-            {!compact && (
-              <>
-                <div className="hidden sm:block h-6 w-px bg-white/10 mx-1" />
-                {advancedLinks.map((link) => (
-                  <NavItem key={link.view} {...link} onNavigate={onNavigate} compact={false} />
-                ))}
-              </>
-            )}
+            {/* Advanced Features - Always show on desktop, hide when compact on scroll */}
+            <div className={`hidden lg:flex items-center gap-0.5 transition-opacity ${compact ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+              <div className="h-6 w-px bg-white/10 mx-1" />
+              {advancedLinks.map((link) => (
+                <NavItem key={link.view} {...link} onNavigate={onNavigate} compact={false} />
+              ))}
+            </div>
           </nav>
 
           <motion.button type="button" onClick={() => onNavigate('upload')} whileTap={{ scale: 0.96 }} className="group relative inline-flex h-10 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-3 text-xs font-semibold text-black transition-colors hover:bg-zinc-200 sm:px-5">
