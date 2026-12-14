@@ -620,10 +620,21 @@ async def startup_event():
     
     logger.info("Starting NutriO API...")
     
-    # Load ML model
+    # First, download model files if not exist
     model_path = os.path.join(os.path.dirname(__file__), "models", "food_classifier.pth")
     class_names_path = os.path.join(os.path.dirname(__file__), "models", "class_names.json")
     
+    if not os.path.exists(model_path) or not os.path.exists(class_names_path):
+        logger.info("📦 Model files not found, downloading from GitHub Release...")
+        try:
+            import download_model
+            result = download_model.main()
+            if result != 0:
+                logger.error("❌ Failed to download model files")
+        except Exception as e:
+            logger.error(f"❌ Error downloading model: {e}")
+    
+    # Load ML model
     if os.path.exists(model_path) and os.path.exists(class_names_path):
         try:
             # Load class names
