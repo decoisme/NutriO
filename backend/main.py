@@ -18,6 +18,8 @@ import torchvision.transforms as transforms
 from torchvision import models
 from PIL import Image
 import io
+from ml_explainability import GradCAM, image_to_base64
+from multi_food_detection import MultiFoodDetector
 
 # Load environment variables
 load_dotenv()
@@ -68,6 +70,8 @@ USDA_BASE_URL = "https://api.nal.usda.gov/fdc/v1"
 # Model placeholder (will be loaded after ML training)
 MODEL = None
 MODEL_LOADED = False
+GRADCAM = None  # For visual explainability
+MULTI_DETECTOR = None  # For multi-food detection
 
 
 # ============================================================================
@@ -406,6 +410,154 @@ async def get_nutrition(food_name: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.post("/api/predict/explain")
+async def predict_with_explanation(file: UploadFile = File(...)):
+    """
+    Predict food with visual explanation (Grad-CAM heatmap)
+    
+    Args:
+        file: Image file
+    
+    Returns:
+        Prediction with heatmap visualization showing model focus areas
+    """
+    if not MODEL_LOADED or GRADCAM is None:
+        raise HTTPException(status_code=503, detail="Model not loaded")
+    
+    try:
+        # Read image
+        image_data = await file.read()
+        image = Image.open(io.BytesIO(image_data)).convert('RGB')
+        
+        # Preprocess
+        image_tensor = MODEL['transform'](image).unsqueeze(0).to(MODEL['device'])
+        
+        # Predict
+        with torch.no_grad():
+            outputs = MODEL['model'](image_tensor)
+            probabilities = torch.nn.functional.softmax(outputs, dim=1)
+            confidence, predicted = torch.max(probabilities, 1)
+        
+        predicted_class = predicted.item()
+        confidence_score = confidence.item()
+        food_name = MODEL['class_names'][predicted_class].replace('_', ' ').title()
+        
+        # Generate explanation
+        explanation = GRADCAM.generate_explanation(
+            image=image,
+            image_tensor=image_tensor,
+            predicted_class=predicted_class,
+            confidence=confidence_score
+        )
+        
+        # Fetch nutrition
+        nutrition = await fetch_nutrition_from_usda(food_name)
+        
+        return {
+            "food_name": food_name,
+            "confidence": confidence_score,
+            "nutrition": nutrition,
+            "explanation": explanation
+        }
+    
+    except Exception as e:
+        logger.error(f"Explanation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/predict/multi")
+async def predict_multiple_foods(file: UploadFile = File(...)):
+    """
+    Detect multiple food items in a single image
+    
+    Args:
+        file: Image file
+    
+    Returns:
+        List of detected foods with bounding boxes and nutrition for each
+    """
+    if not MODEL_LOADED or MULTI_DETECTOR is None:
+        raise HTTPException(status_code=503, detail="Model not loaded")
+    
+    try:
+        # Read image
+        image_data = await file.read()
+        image = Image.open(io.BytesIO(image_data)).convert('RGB')
+        
+        # Detect multiple foods
+        detections = MULTI_DETECTOR.detect_multiple_foods(image, max_detections=5)
+        
+        if len(detections) == 0:
+            raise HTTPException(status_code=400, detail="No food items detected")
+        
+        # Create visualization
+        annotated_image = MULTI_DETECTOR.visualize_detections(image, detections)
+        annotated_base64 = image_to_base64(annotated_image)
+        
+        # Fetch nutrition for each detection
+        results = []
+        for det in detections:
+            nutrition = await fetch_nutrition_from_usda(det['food_name'])
+            results.append({
+                "food_name": det['food_name'],
+                "confidence": det['confidence'],
+                "bounding_box": det['bbox'],
+                "nutrition": nutrition
+            })
+        
+        # Calculate combined nutrition
+        combined_nutrition = calculate_combined_nutrition([r['nutrition'] for r in results])
+        
+        return {
+            "detections": results,
+            "total_items": len(results),
+            "combined_nutrition": combined_nutrition,
+            "annotated_image": f"data:image/png;base64,{annotated_base64}"
+        }
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Multi-detection error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+def calculate_combined_nutrition(nutrition_list: List[Dict]) -> Dict:
+    """Calculate combined nutrition from multiple food items"""
+    combined = {
+        "calories": 0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 0.0,
+        "fiber": 0.0
+    }
+    
+    for nutrition in nutrition_list:
+        combined["calories"] += nutrition.get("calories", 0)
+        
+        # Parse "10g" format
+        for key in ["protein", "carbs", "fat", "fiber"]:
+            value_str = nutrition.get(key, "0g")
+            try:
+                if isinstance(value_str, str) and value_str.endswith("g"):
+                    value = float(value_str[:-1])
+                else:
+                    value = float(value_str)
+                combined[key] += value
+            except:
+                pass
+    
+    # Format back to strings
+    return {
+        "calories": round(combined["calories"], 1),
+        "protein": f"{round(combined['protein'], 1)}g",
+        "carbs": f"{round(combined['carbs'], 1)}g",
+        "fat": f"{round(combined['fat'], 1)}g",
+        "fiber": f"{round(combined['fiber'], 1)}g",
+        "serving_size": "Combined"
+    }
+
+
 # ============================================================================
 # Startup Event
 # ============================================================================
@@ -413,7 +565,7 @@ async def get_nutrition(food_name: str):
 @app.on_event("startup")
 async def startup_event():
     """Load model on startup"""
-    global MODEL, MODEL_LOADED
+    global MODEL, MODEL_LOADED, GRADCAM, MULTI_DETECTOR
     
     logger.info("Starting NutriO API...")
     
@@ -437,18 +589,41 @@ async def startup_event():
             model.load_state_dict(torch.load(model_path, map_location=device))
             model.eval()
             
+            # Preprocessing transform
+            transform = transforms.Compose([
+                transforms.Resize((224, 224)),
+                transforms.ToTensor(),
+                transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+            ])
+            
             # Store globally
             MODEL = {
                 'model': model,
                 'class_names': class_names,
                 'device': device,
-                'transform': transforms.Compose([
-                    transforms.Resize((224, 224)),
-                    transforms.ToTensor(),
-                    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
-                ])
+                'transform': transform
             }
             MODEL_LOADED = True
+            
+            # Initialize Grad-CAM for explainability
+            try:
+                GRADCAM = GradCAM(model, model.layer4)
+                logger.info("✅ Grad-CAM initialized for visual explanations")
+            except Exception as e:
+                logger.warning(f"⚠️ Could not initialize Grad-CAM: {e}")
+            
+            # Initialize Multi-Food Detector
+            try:
+                MULTI_DETECTOR = MultiFoodDetector(
+                    model=model,
+                    class_names=class_names,
+                    transform=transform,
+                    device=device,
+                    confidence_threshold=0.6
+                )
+                logger.info("✅ Multi-food detector initialized")
+            except Exception as e:
+                logger.warning(f"⚠️ Could not initialize multi-detector: {e}")
             
             logger.info(f"✅ Model loaded successfully! Classes: {num_classes}")
         except Exception as e:

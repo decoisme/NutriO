@@ -87,6 +87,11 @@ const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, mealCount }) =
     { label: 'History', view: 'history', active: currentView === 'history', number: '03', count: mealCount },
   ];
 
+  const advancedLinks = [
+    { label: 'Visual Analysis', view: 'explainable' as ViewType, active: currentView === 'explainable', number: '04' },
+    { label: 'Multi Detect', view: 'multi' as ViewType, active: currentView === 'multi', number: '05' },
+  ];
+
   return (
     <>
       <motion.header
@@ -111,6 +116,16 @@ const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, mealCount }) =
 
           <nav aria-label="Main navigation" className="flex items-center gap-0.5 rounded-full border border-white/[0.07] bg-black/25 p-0.5 sm:gap-1 sm:p-1">
             {links.map((link) => <NavItem key={link.view} {...link} onNavigate={onNavigate} compact={compact} />)}
+            
+            {/* Advanced Features (shown on larger screens) */}
+            {!compact && (
+              <>
+                <div className="hidden sm:block h-6 w-px bg-white/10 mx-1" />
+                {advancedLinks.map((link) => (
+                  <NavItem key={link.view} {...link} onNavigate={onNavigate} compact={false} />
+                ))}
+              </>
+            )}
           </nav>
 
           <motion.button type="button" onClick={() => onNavigate('upload')} whileTap={{ scale: 0.96 }} className="group relative inline-flex h-10 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-3 text-xs font-semibold text-black transition-colors hover:bg-zinc-200 sm:px-5">

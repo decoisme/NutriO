@@ -7,6 +7,8 @@ import LiveDetection from './components/LiveDetection';
 import ResultsScreen from './components/ResultsScreen';
 import MealHistory from './components/MealHistory';
 import CalibrationPanel from './components/CalibrationPanel';
+import ExplainableAnalysis from './components/ExplainableAnalysis';
+import MultiDetection from './components/MultiDetection';
 import { ViewType, PredictionResult, Meal, CalibrationData } from './types';
 import { predictFood, calibratePortion } from './services/api';
 import { saveMeal, getMeals, deleteMeal } from './services/supabaseService';
@@ -259,6 +261,14 @@ function App() {
             onDeleteMeal={handleDeleteMeal}
             onNewScan={handleNewScan}
           />
+        )}
+
+        {currentView === 'explainable' && (
+          <ExplainableAnalysis />
+        )}
+
+        {currentView === 'multi' && (
+          <MultiDetection />
         )}
       </main>
       

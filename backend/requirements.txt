@@ -14,6 +14,7 @@ pydantic>=2.14.4
 
 # Image processing
 Pillow>=13.0.0
+opencv-python>=4.8.0  # For multi-food detection and visualization
 
 # ML dependencies (use latest compatible versions)
 torch>=2.15.0
