@@ -26,7 +26,7 @@ const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, mealCount }) =
         >
           <span className={`editorial-title text-3xl ${isHome ? 'text-white' : 'text-ink'}`} aria-hidden="true">n.</span>
           <span className={`block border-l pl-3 ${isHome ? 'border-white/15' : 'border-line'}`}>
-            <span className="block text-sm font-semibold leading-tight tracking-wide">NUTRISCAN</span>
+            <span className="block text-sm font-semibold leading-tight tracking-wide">NUTRIO</span>
             <span className={`mt-1 block text-xs ${isHome ? 'text-white/60' : 'text-muted'}`}>A journal for what you eat</span>
           </span>
         </a>
