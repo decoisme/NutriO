@@ -34,6 +34,7 @@ ALLOWED_ORIGINS = [
     "http://localhost:3000",  # Local development
     "https://nutriscan.vercel.app",  # Production frontend (update with your URL)
     "https://*.vercel.app",  # All Vercel preview deployments
+    "*",  # Allow all origins for testing (remove in production)
 ]
 
 app.add_middleware(
