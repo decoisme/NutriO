@@ -3,7 +3,7 @@
 ## Prerequisites
 - ✅ GitHub account
 - ✅ Render.com account (gratis, daftar dengan GitHub)
-- ✅ USDA API Key: `tKkJH8CqbcHDWjz6JrW7k7mTRkft6pc7H8Gg6gzT`
+- ✅ USDA API Key (store only as the Render `USDA_API_KEY` environment variable)
 
 ---
 
@@ -62,7 +62,7 @@ git push -u origin main
 4. **Advanced Settings → Environment Variables:**
    - Klik **Add Environment Variable**
    - Key: `USDA_API_KEY`
-   - Value: `tKkJH8CqbcHDWjz6JrW7k7mTRkft6pc7H8Gg6gzT`
+   - Value: paste your newly rotated USDA API key (do not commit it)
    - Klik **Add**
 
 5. **Create Web Service** (button bawah)

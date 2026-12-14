@@ -163,8 +163,8 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
 
   if (!isActive) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-6 text-center shadow-subtle">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sage text-botanical shadow-sm">
+      <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.025] p-6 text-center shadow-subtle backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-white shadow-sm">
           <Camera size={28} strokeWidth={1.7} />
         </div>
         <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink">Live Food Detection</h3>
@@ -173,7 +173,7 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
         </p>
         <button
           onClick={startCamera}
-          className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-botanical px-6 text-sm font-semibold text-canvas transition-colors hover:bg-opacity-90"
+          className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-black transition-colors hover:bg-zinc-200"
         >
           <Zap size={16} strokeWidth={2} />
           Start Live Detection
@@ -183,8 +183,8 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4 shadow-subtle sm:p-6">
-      <div className="relative overflow-hidden rounded-xl bg-raised">
+    <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.025] p-4 shadow-subtle backdrop-blur-md sm:p-6">
+      <div className="relative overflow-hidden rounded-[1.25rem] bg-black/30">
         {/* Video Stream */}
         <video
           ref={videoRef}
@@ -205,20 +205,20 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
             <div 
               className={`w-64 h-64 sm:w-80 sm:h-80 border-4 rounded-2xl transition-all duration-300 ${
                 detecting 
-                  ? 'border-botanical animate-pulse' 
+                  ? 'border-white animate-pulse' 
                   : result 
-                    ? 'border-botanical shadow-lg'
-                    : 'border-botanical/40 border-dashed'
+                    ? 'border-white shadow-lg'
+                    : 'border-white/40 border-dashed'
               }`}
             />
             
             {/* Corner Markers */}
             {!detecting && !result && (
               <>
-                <div className="absolute -top-1 -left-1 w-8 h-8 border-t-4 border-l-4 border-botanical rounded-tl-lg" />
-                <div className="absolute -top-1 -right-1 w-8 h-8 border-t-4 border-r-4 border-botanical rounded-tr-lg" />
-                <div className="absolute -bottom-1 -left-1 w-8 h-8 border-b-4 border-l-4 border-botanical rounded-bl-lg" />
-                <div className="absolute -bottom-1 -right-1 w-8 h-8 border-b-4 border-r-4 border-botanical rounded-br-lg" />
+                <div className="absolute -top-1 -left-1 w-8 h-8 border-t-4 border-l-4 border-white rounded-tl-lg" />
+                <div className="absolute -top-1 -right-1 w-8 h-8 border-t-4 border-r-4 border-white rounded-tr-lg" />
+                <div className="absolute -bottom-1 -left-1 w-8 h-8 border-b-4 border-l-4 border-white rounded-bl-lg" />
+                <div className="absolute -bottom-1 -right-1 w-8 h-8 border-b-4 border-r-4 border-white rounded-br-lg" />
               </>
             )}
           </div>
