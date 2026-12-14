@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { AlertCircle } from 'lucide-react';
+import DigitalSerenityLandingPage from './components/ui/digital-serenity-animated-landing-page';
 import Header from './components/Header';
 import UploadScreen from './components/UploadScreen';
 import ResultsScreen from './components/ResultsScreen';
@@ -10,7 +12,7 @@ import { saveMeal, getMeals, deleteMeal } from './services/supabaseService';
 import { calculateTotalNutrition } from './utils/nutrition';
 
 function App() {
-  const [currentView, setCurrentView] = useState<ViewType>('upload');
+  const [currentView, setCurrentView] = useState<ViewType>('home');
   const [predictionData, setPredictionData] = useState<PredictionResult | null>(null);
   const [mealHistory, setMealHistory] = useState<Meal[]>([]);
   const [showCalibration, setShowCalibration] = useState(false);
@@ -135,7 +137,7 @@ function App() {
   };
 
   const handleDeleteMeal = async (mealId: string) => {
-    if (!confirm('Are you sure you want to delete this meal?')) return;
+    if (!window.confirm('Are you sure you want to delete this meal?')) return;
     
     try {
       await deleteMeal(mealId);
@@ -155,21 +157,28 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Header 
         currentView={currentView}
         onNavigate={setCurrentView}
         mealCount={mealHistory.length}
       />
       
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
-        {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
-            <p className="font-medium">Error</p>
-            <p className="text-sm mt-1">{error}</p>
+      <main id="main-content" className={currentView === 'home' ? 'w-full flex-1' : 'mx-auto w-full max-w-content flex-1 px-4 py-8 sm:px-8 sm:py-12'}>
+        {error && currentView !== 'home' && (
+          <div role="alert" className="mb-6 flex gap-3 border border-danger/30 bg-[#271719] p-4 text-danger">
+            <AlertCircle aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
+            <div>
+              <p className="font-semibold">We couldn’t complete that</p>
+              <p className="mt-1 text-sm">{error}</p>
+            </div>
           </div>
         )}
         
+        {currentView === 'home' && (
+          <DigitalSerenityLandingPage onStartScan={() => setCurrentView('upload')} />
+        )}
+
         {currentView === 'upload' && (
           <UploadScreen 
             onImageUpload={handleImageUpload}
@@ -207,15 +216,12 @@ function App() {
         )}
       </main>
       
-      <footer className="mt-16 py-6 text-center text-gray-500 text-sm border-t">
-        <p className="font-medium">NutriScan - Deep Learning Project COSC6051001</p>
-        <p className="mt-1 text-xs">
-          ⚠️ Nutritional estimates are approximate. Not medical advice.
-        </p>
-        <p className="mt-2 text-xs text-gray-400">
-          Built with React + TypeScript + Supabase
-        </p>
-      </footer>
+      {currentView !== 'home' && (
+        <footer className="mt-12 border-t border-line bg-surface/70 px-4 py-6 text-center text-sm text-muted sm:px-8">
+          <p className="font-medium text-ink">NutriScan</p>
+          <p className="mt-1 text-xs">Nutrition values are estimates and are not medical advice.</p>
+        </footer>
+      )}
     </div>
   );
 }

@@ -21,7 +21,7 @@ For each AI usage, record:
 | 2026-12-14 | Repository setup | Kiro (Claude Sonnet 4.5) | "Set up initial repository structure following AGENTS.md recommendations" | Created README.md, .gitignore, .env.example, and directory structure | Team to review and customize for chosen project |
 | 2026-12-14 | Project ideation | Kiro (Claude Sonnet 4.5) | "Generate 3-5 Deep Learning project candidates based on feasibility criteria" | Generated project-ideas.md with 5 candidates | Team to evaluate, discuss, and select one idea with lecturer approval |
 | 2026-12-14 | Project selection & formulation | Kiro (Claude Sonnet 4.5) | "User selected NutriScan with calibration feature. Create complete problem formulation and system architecture" | Complete problem-formulation.md (20+ pages), system-overview.md, lecturer-consultation-brief.md | Team to review and refine based on discussion |
-| 2026-12-14 | Frontend development | Kiro (Claude Sonnet 4.5) | "Create React + TypeScript + Supabase frontend with all UI components, mock data support, and calibration panel" | Complete frontend application with 5 components, services, types, utils, 2 READMEs, SQL schema | Developer to test, customize styling, and integrate with real backend when ready |
+| 2026-12-14 | Backend setup | Kiro (Claude Sonnet 4.5) | "Setup USDA API integration, create food mapping, configure environment variables" | Backend structure with USDA API test script, food_mapping.json, .env configuration, and comprehensive README | Team to review, ML engineer to use as foundation for backend development |
 
 ## AI Use Declaration Summary
 

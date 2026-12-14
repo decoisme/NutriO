@@ -1,7 +1,7 @@
 import React from 'react';
+import { ArrowLeft, BookmarkPlus, ChevronDown, CircleHelp, Ruler, ScanLine } from 'lucide-react';
 import { PredictionResult } from '../types';
 import { calculateTotalNutrition } from '../utils/nutrition';
-import { getConfidenceColor, getConfidenceLabel } from '../utils/nutrition';
 
 interface ResultsScreenProps {
   data: PredictionResult;
@@ -11,167 +11,127 @@ interface ResultsScreenProps {
   loading: boolean;
 }
 
-const ResultsScreen: React.FC<ResultsScreenProps> = ({
-  data,
-  onCalibrate,
-  onSaveMeal,
-  onNewScan,
-  loading
-}) => {
-  const totalNutrition = calculateTotalNutrition(
-    data.nutrition_per_100g,
-    data.estimated_portion_g
-  );
-
+const ResultsScreen: React.FC<ResultsScreenProps> = ({ data, onCalibrate, onSaveMeal, onNewScan, loading }) => {
+  const totalNutrition = calculateTotalNutrition(data.nutrition_per_100g, data.estimated_portion_g);
   const confidencePercent = Math.round(data.prediction.confidence * 100);
+  const macros = [
+    { label: 'Protein', value: totalNutrition.protein },
+    { label: 'Carbs', value: totalNutrition.carbs },
+    { label: 'Fat', value: totalNutrition.fat }
+  ];
+  const largestMacro = Math.max(...macros.map(({ value }) => value), 1);
 
   return (
-    <div className="space-y-6">
-      {/* Image Preview */}
-      {data.image_preview && (
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-          <img 
-            src={data.image_preview} 
-            alt="Uploaded food" 
-            className="w-full max-h-80 object-cover"
-          />
+    <section className="mx-auto max-w-content py-4 sm:py-8">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-botanical">Your scan</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Nutrition overview</h1>
         </div>
-      )}
+        <button type="button" onClick={onNewScan} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-muted transition-colors hover:text-ink disabled:opacity-50">
+          <ArrowLeft aria-hidden="true" size={16} /> New scan
+        </button>
+      </div>
 
-      {/* Prediction Results */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h2 className="text-3xl font-bold text-gray-800 mb-2">
-              {data.prediction.food_name}
-            </h2>
-            <div className="flex items-center space-x-2">
-              <span className={`px-3 py-1 rounded-full text-sm font-medium ${getConfidenceColor(data.prediction.confidence)}`}>
-                {confidencePercent}% {getConfidenceLabel(data.prediction.confidence)}
-              </span>
-              {data.is_calibrated && (
-                <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-700">
-                  ✓ Calibrated
-                </span>
-              )}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:gap-8">
+        <div className="min-w-0">
+          <div className="overflow-hidden rounded-2xl bg-raised">
+            {data.image_preview ? (
+              <img src={data.image_preview} alt={`Scanned meal: ${data.prediction.food_name}`} className="image-reveal aspect-[4/3] w-full object-cover" />
+            ) : (
+              <div className="aspect-[4/3] w-full bg-sage/50" />
+            )}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+            <span>Identified from your image</span>
+            <span>Model confidence: <strong className="font-semibold text-ink">{confidencePercent}%</strong></span>
+          </div>
+          {data.prediction.alternatives && data.prediction.alternatives.length > 0 && (
+            <details className="group mt-5 border-t border-line pt-4">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-ink">
+                Other possible matches
+                <ChevronDown aria-hidden="true" size={16} className="text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <ul className="mt-2 divide-y divide-line">
+                {data.prediction.alternatives.map((alternative) => (
+                  <li key={alternative.food_name} className="flex justify-between py-2.5 text-sm">
+                    <span>{alternative.food_name}</span>
+                    <span className="tabular-nums text-muted">{Math.round(alternative.confidence * 100)}%</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-line bg-surface p-5 shadow-subtle sm:p-7">
+          <div className="border-b border-line pb-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Identified food</p>
+            <h2 className="mt-2 break-words text-2xl font-semibold tracking-tight sm:text-3xl">{data.prediction.food_name}</h2>
+          </div>
+
+          <div className="flex items-center justify-between gap-4 border-b border-line py-4">
+            <div>
+              <p className="text-sm font-medium">Estimated serving</p>
+              <p className="mt-1 text-xs text-muted">Adjust if you know the portion</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <p className="tabular-nums text-lg font-semibold">{data.estimated_portion_g}<span className="ml-1 text-sm font-normal text-muted">g</span></p>
+              <button type="button" onClick={onCalibrate} disabled={loading} aria-label={data.is_calibrated ? 'Adjust portion again' : 'Adjust portion'} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line text-botanical transition-colors hover:bg-sage/50 disabled:opacity-50">
+                <Ruler aria-hidden="true" size={17} />
+              </button>
             </div>
           </div>
-          
-          <div className="text-right">
-            <p className="text-sm text-gray-600">Estimated Portion</p>
-            <p className="text-2xl font-bold text-primary-600">{data.estimated_portion_g}g</p>
-          </div>
-        </div>
 
-        {/* Alternative Predictions */}
-        {data.prediction.alternatives && data.prediction.alternatives.length > 0 && (
-          <div className="mt-4 pt-4 border-t">
-            <p className="text-sm text-gray-600 mb-2">Other possibilities:</p>
-            <div className="flex flex-wrap gap-2">
-              {data.prediction.alternatives.map((alt, idx) => (
-                <span 
-                  key={idx}
-                  className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full"
-                >
-                  {alt.food_name} ({Math.round(alt.confidence * 100)}%)
-                </span>
+          <div className="py-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Estimated nutrition · this serving</p>
+            <div className="mt-3 flex items-end gap-2">
+              <span className="tabular-nums text-6xl font-semibold leading-none tracking-[-0.06em] text-ink">{totalNutrition.calories}</span>
+              <span className="pb-1 text-sm text-muted">kcal</span>
+            </div>
+            <div className="mt-6 space-y-4">
+              {macros.map((macro) => (
+                <div key={macro.label}>
+                  <div className="mb-2 flex items-center justify-between text-sm">
+                    <span className="text-muted">{macro.label}</span>
+                    <span className="tabular-nums font-semibold">{macro.value}<span className="ml-1 text-xs font-normal text-muted">g</span></span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-raised" role="img" aria-label={`${macro.label}: ${macro.value} grams`}>
+                    <div className="h-full rounded-full bg-botanical transition-all duration-300" style={{ width: `${Math.max(3, (macro.value / largestMacro) * 100)}%` }} />
+                  </div>
+                </div>
               ))}
             </div>
           </div>
-        )}
-      </div>
 
-      {/* Nutritional Information */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h3 className="text-xl font-bold text-gray-800 mb-4">📊 Nutritional Information</h3>
-        
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-4 text-center">
-            <div className="text-3xl font-bold text-red-600">{totalNutrition.calories}</div>
-            <div className="text-sm text-red-700 font-medium mt-1">Calories</div>
-            <div className="text-xs text-red-600 mt-1">kcal</div>
-          </div>
-          
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4 text-center">
-            <div className="text-3xl font-bold text-blue-600">{totalNutrition.protein}</div>
-            <div className="text-sm text-blue-700 font-medium mt-1">Protein</div>
-            <div className="text-xs text-blue-600 mt-1">grams</div>
-          </div>
-          
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-4 text-center">
-            <div className="text-3xl font-bold text-yellow-600">{totalNutrition.carbs}</div>
-            <div className="text-sm text-yellow-700 font-medium mt-1">Carbs</div>
-            <div className="text-xs text-yellow-600 mt-1">grams</div>
-          </div>
-          
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4 text-center">
-            <div className="text-3xl font-bold text-purple-600">{totalNutrition.fat}</div>
-            <div className="text-sm text-purple-700 font-medium mt-1">Fat</div>
-            <div className="text-xs text-purple-600 mt-1">grams</div>
-          </div>
-        </div>
+          <details className="group border-t border-line py-3">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-sm font-medium">
+              Nutrition per 100 g
+              <ChevronDown aria-hidden="true" size={16} className="text-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 pb-2 pt-2 text-sm sm:grid-cols-4">
+              <div><dt className="text-xs text-muted">Calories</dt><dd className="mt-1 tabular-nums font-medium">{data.nutrition_per_100g.calories} kcal</dd></div>
+              <div><dt className="text-xs text-muted">Protein</dt><dd className="mt-1 tabular-nums font-medium">{data.nutrition_per_100g.protein} g</dd></div>
+              <div><dt className="text-xs text-muted">Carbs</dt><dd className="mt-1 tabular-nums font-medium">{data.nutrition_per_100g.carbs} g</dd></div>
+              <div><dt className="text-xs text-muted">Fat</dt><dd className="mt-1 tabular-nums font-medium">{data.nutrition_per_100g.fat} g</dd></div>
+            </dl>
+          </details>
 
-        <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
-          <p className="font-medium mb-2">Per 100g:</p>
-          <div className="grid grid-cols-4 gap-2 text-center">
-            <div>
-              <span className="text-gray-800 font-semibold">{data.nutrition_per_100g.calories}</span>
-              <span className="text-xs block">kcal</span>
-            </div>
-            <div>
-              <span className="text-gray-800 font-semibold">{data.nutrition_per_100g.protein}g</span>
-              <span className="text-xs block">protein</span>
-            </div>
-            <div>
-              <span className="text-gray-800 font-semibold">{data.nutrition_per_100g.carbs}g</span>
-              <span className="text-xs block">carbs</span>
-            </div>
-            <div>
-              <span className="text-gray-800 font-semibold">{data.nutrition_per_100g.fat}g</span>
-              <span className="text-xs block">fat</span>
-            </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={onSaveMeal} disabled={loading} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-botanical px-4 text-sm font-semibold text-white transition-colors hover:bg-[#D4D4D8] hover:text-[#09090B] disabled:cursor-not-allowed disabled:opacity-50">
+              <BookmarkPlus aria-hidden="true" size={17} /> Save to history
+            </button>
+            <button type="button" onClick={onNewScan} disabled={loading} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-medium transition-colors hover:bg-raised disabled:opacity-50">
+              <ScanLine aria-hidden="true" size={17} /> Scan another
+            </button>
           </div>
+          <p className="mt-4 flex gap-2 text-xs leading-5 text-muted">
+            <CircleHelp aria-hidden="true" size={15} className="mt-0.5 shrink-0" />
+            Estimates can vary by recipe, ingredients, and portion. Not medical advice.
+          </p>
         </div>
       </div>
-
-      {/* Action Buttons */}
-      <div className="bg-white rounded-xl shadow-lg p-6 space-y-3">
-        <button
-          onClick={onCalibrate}
-          disabled={loading}
-          className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold py-3 px-6 rounded-lg transition-colors flex items-center justify-center space-x-2"
-        >
-          <span>📏</span>
-          <span>{data.is_calibrated ? 'Re-calibrate' : 'Calibrate Portion Size'}</span>
-        </button>
-        
-        <button
-          onClick={onSaveMeal}
-          disabled={loading}
-          className="w-full bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 text-white font-semibold py-3 px-6 rounded-lg transition-colors flex items-center justify-center space-x-2"
-        >
-          <span>💾</span>
-          <span>Save to Meal History</span>
-        </button>
-        
-        <button
-          onClick={onNewScan}
-          disabled={loading}
-          className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 px-6 rounded-lg transition-colors"
-        >
-          Scan Another Food
-        </button>
-      </div>
-
-      {/* Warning Disclaimer */}
-      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
-        <p className="font-medium mb-1">⚠️ Important Note:</p>
-        <p>
-          Nutritional values are estimates based on AI analysis. Actual values may vary.
-          For medical dietary needs, consult a registered dietitian or healthcare provider.
-        </p>
-      </div>
-    </div>
+    </section>
   );
 };
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Clock3, Leaf, ScanLine, Trash2 } from 'lucide-react';
 import { Meal } from '../types';
 import { formatDate, formatTime } from '../utils/format';
 
@@ -10,153 +11,127 @@ interface MealHistoryProps {
 
 const MealHistory: React.FC<MealHistoryProps> = ({ meals, onDeleteMeal, onNewScan }) => {
   const [expandedMeal, setExpandedMeal] = useState<string | null>(null);
-
-  const toggleExpand = (mealId: string) => {
-    setExpandedMeal(expandedMeal === mealId ? null : mealId);
-  };
-
-  const totalCalories = meals.reduce((sum, meal) => sum + meal.nutrition.calories, 0);
-  const totalProtein = meals.reduce((sum, meal) => sum + meal.nutrition.protein, 0);
-  const totalCarbs = meals.reduce((sum, meal) => sum + meal.nutrition.carbs, 0);
-  const totalFat = meals.reduce((sum, meal) => sum + meal.nutrition.fat, 0);
+  const totals = meals.reduce((sum, meal) => ({
+    calories: sum.calories + meal.nutrition.calories,
+    protein: sum.protein + meal.nutrition.protein,
+    carbs: sum.carbs + meal.nutrition.carbs,
+    fat: sum.fat + meal.nutrition.fat
+  }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
 
   if (meals.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-        <div className="text-6xl mb-4">📊</div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">No Meals Logged Yet</h2>
-        <p className="text-gray-600 mb-8">
-          Start scanning your meals to track your nutrition over time
-        </p>
-        <button
-          onClick={onNewScan}
-          className="bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors inline-block"
-        >
-          📸 Scan Your First Meal
-        </button>
-      </div>
+      <section className="py-12 sm:py-20">
+        <p className="editorial-kicker">Food journal · Archive</p>
+        <div className="mt-8 max-w-2xl border-y border-line py-12 sm:py-16">
+          <Leaf aria-hidden="true" size={25} strokeWidth={1.4} className="text-botanical" />
+          <h1 className="editorial-title mt-6 text-4xl sm:text-5xl">Your journal starts here.</h1>
+          <p className="mt-4 max-w-md text-sm leading-6 text-muted">
+            Saved meals will gather here, along with their estimated nutrition details.
+          </p>
+          <button type="button" onClick={onNewScan} className="mt-8 inline-flex min-h-12 items-center gap-2 bg-botanical px-6 text-sm font-semibold text-white transition-colors hover:bg-[#596A47]">
+            <ScanLine aria-hidden="true" size={17} /> Scan a meal
+          </button>
+        </div>
+      </section>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Summary Stats */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h2 className="text-2xl font-bold text-gray-800 mb-4">📊 Today's Summary</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="text-center">
-            <div className="text-3xl font-bold text-red-600">{totalCalories}</div>
-            <div className="text-sm text-gray-600 mt-1">Total Calories</div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl font-bold text-blue-600">{totalProtein.toFixed(1)}g</div>
-            <div className="text-sm text-gray-600 mt-1">Protein</div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl font-bold text-yellow-600">{totalCarbs.toFixed(1)}g</div>
-            <div className="text-sm text-gray-600 mt-1">Carbs</div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl font-bold text-purple-600">{totalFat.toFixed(1)}g</div>
-            <div className="text-sm text-gray-600 mt-1">Fat</div>
-          </div>
+    <section className="py-4 sm:py-8">
+      <div className="flex flex-col gap-6 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="editorial-kicker">Food journal · Archive</p>
+          <h1 className="editorial-title mt-3 text-4xl sm:text-5xl">Meals, remembered.</h1>
+          <p className="mt-3 text-sm text-muted">{meals.length} saved {meals.length === 1 ? 'entry' : 'entries'}</p>
         </div>
-        <p className="text-xs text-gray-500 mt-4 text-center">
-          Based on {meals.length} meal{meals.length !== 1 ? 's' : ''}
-        </p>
+        <button type="button" onClick={onNewScan} className="inline-flex min-h-11 items-center justify-center gap-2 self-start border border-line px-5 text-sm font-medium text-ink transition-colors hover:bg-sage/50 sm:self-auto">
+          <ScanLine aria-hidden="true" size={16} /> New scan
+        </button>
       </div>
 
-      {/* Meal List */}
-      <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-        <div className="px-6 py-4 bg-gray-50 border-b">
-          <h3 className="text-lg font-bold text-gray-800">Meal History</h3>
-        </div>
-        
-        <div className="divide-y">
-          {meals.map((meal) => (
-            <div key={meal.id} className="p-4 hover:bg-gray-50 transition-colors">
-              <div
-                onClick={() => toggleExpand(meal.id)}
-                className="cursor-pointer"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-gray-800 text-lg">{meal.food_name}</h4>
-                    <div className="flex items-center space-x-3 mt-1 text-sm text-gray-600">
-                      <span>⏰ {formatTime(meal.timestamp)}</span>
-                      <span>•</span>
-                      <span>📅 {formatDate(meal.timestamp)}</span>
-                      <span>•</span>
-                      <span>⚖️ {meal.portion_g}g</span>
-                      {meal.is_calibrated && (
-                        <>
-                          <span>•</span>
-                          <span className="text-blue-600 font-medium">✓ Calibrated</span>
-                        </>
-                      )}
+      <div className="grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-14">
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-semibold tracking-wide">Recent entries</h2>
+            <span className="editorial-kicker">Newest first</span>
+          </div>
+          <div className="divide-y divide-line border-y border-line">
+            {meals.map((meal) => {
+              const isExpanded = expandedMeal === meal.id;
+              const detailsId = `meal-details-${meal.id}`;
+              return (
+                <article key={meal.id} className="py-4 sm:py-5">
+                  <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto_auto] sm:gap-5">
+                    <div aria-hidden="true" className="flex aspect-square items-center justify-center bg-sage/60 text-botanical">
+                      <Leaf size={20} strokeWidth={1.4} />
                     </div>
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-controls={detailsId}
+                      onClick={() => setExpandedMeal(isExpanded ? null : meal.id)}
+                      className="min-w-0 text-left"
+                    >
+                      <span className="block truncate text-base font-semibold tracking-tight text-ink">{meal.food_name}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                        <span className="inline-flex items-center gap-1"><Clock3 aria-hidden="true" size={13} />{formatTime(meal.timestamp)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{formatDate(meal.timestamp)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{meal.portion_g} g</span>
+                      </span>
+                    </button>
+                    <div className="text-right">
+                      <p className="tabular-nums text-lg font-semibold leading-none">{meal.nutrition.calories}</p>
+                      <p className="mt-1 text-[0.65rem] uppercase tracking-wider text-muted">kcal</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteMeal(meal.id)}
+                      aria-label={`Delete ${meal.food_name} from history`}
+                      className="hidden h-10 w-10 items-center justify-center text-muted transition-colors hover:bg-[#27272A] hover:text-danger sm:inline-flex"
+                    >
+                      <Trash2 aria-hidden="true" size={16} strokeWidth={1.7} />
+                    </button>
                   </div>
-                  
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-gray-800">
-                      {meal.nutrition.calories}
-                    </div>
-                    <div className="text-xs text-gray-500">calories</div>
-                  </div>
-                </div>
-              </div>
-
-              {expandedMeal === meal.id && (
-                <div className="mt-4 pt-4 border-t">
-                  <div className="grid grid-cols-3 gap-4 mb-4">
-                    <div className="bg-blue-50 rounded-lg p-3 text-center">
-                      <div className="text-xl font-bold text-blue-600">{meal.nutrition.protein}g</div>
-                      <div className="text-xs text-blue-700 mt-1">Protein</div>
-                    </div>
-                    <div className="bg-yellow-50 rounded-lg p-3 text-center">
-                      <div className="text-xl font-bold text-yellow-600">{meal.nutrition.carbs}g</div>
-                      <div className="text-xs text-yellow-700 mt-1">Carbs</div>
-                    </div>
-                    <div className="bg-purple-50 rounded-lg p-3 text-center">
-                      <div className="text-xl font-bold text-purple-600">{meal.nutrition.fat}g</div>
-                      <div className="text-xs text-purple-700 mt-1">Fat</div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-sm text-gray-600">
-                    <div>
-                      <span className="font-medium">Confidence:</span>{' '}
-                      {Math.round(meal.confidence * 100)}%
-                    </div>
-                    {meal.calibration_method && (
-                      <div>
-                        <span className="font-medium">Method:</span>{' '}
-                        {meal.calibration_method.replace('_', ' ')}
+                  {isExpanded && (
+                    <div id={detailsId} className="ml-[4.5rem] mt-5 border-t border-line pt-4 sm:ml-[6.5rem]">
+                      <div className="grid grid-cols-3 gap-4 text-sm">
+                        <div><p className="text-xs text-muted">Protein</p><p className="mt-1 tabular-nums font-semibold">{meal.nutrition.protein} g</p></div>
+                        <div><p className="text-xs text-muted">Carbohydrate</p><p className="mt-1 tabular-nums font-semibold">{meal.nutrition.carbs} g</p></div>
+                        <div><p className="text-xs text-muted">Fat</p><p className="mt-1 tabular-nums font-semibold">{meal.nutrition.fat} g</p></div>
                       </div>
-                    )}
-                  </div>
+                      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+                        <span>Model confidence: {Math.round(meal.confidence * 100)}%</span>
+                        {meal.is_calibrated && <span>Portion adjusted</span>}
+                        {meal.calibration_method && <span>Method: {meal.calibration_method.replace('_', ' ')}</span>}
+                      </div>
+                      <button type="button" onClick={() => onDeleteMeal(meal.id)} className="mt-4 inline-flex min-h-10 items-center gap-2 text-xs font-medium text-danger sm:hidden">
+                        <Trash2 aria-hidden="true" size={14} /> Delete entry
+                      </button>
+                    </div>
+                  )}
 
-                  <button
-                    onClick={() => onDeleteMeal(meal.id)}
-                    className="mt-4 w-full bg-red-50 hover:bg-red-100 text-red-600 font-medium py-2 px-4 rounded-lg transition-colors text-sm"
-                  >
-                    🗑️ Delete Meal
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
+                </article>
+              );
+            })}
+          </div>
         </div>
-      </div>
 
-      {/* New Scan Button */}
-      <button
-        onClick={onNewScan}
-        className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-4 px-6 rounded-lg transition-colors shadow-lg"
-      >
-        📸 Scan New Meal
-      </button>
-    </div>
+        <aside className="h-fit border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+          <p className="editorial-kicker">Journal totals</p>
+          <h2 className="editorial-title mt-3 text-2xl">Across saved entries</h2>
+          <p className="mt-2 text-xs leading-5 text-muted">Combined values for all meals currently shown, not a daily target.</p>
+          <dl className="mt-6 divide-y divide-line border-y border-line">
+            <div className="flex items-baseline justify-between py-3"><dt className="text-sm text-muted">Energy</dt><dd className="tabular-nums font-semibold">{totals.calories} <span className="text-xs font-normal text-muted">kcal</span></dd></div>
+            <div className="flex items-baseline justify-between py-3"><dt className="text-sm text-muted">Protein</dt><dd className="tabular-nums font-semibold">{totals.protein.toFixed(1)} <span className="text-xs font-normal text-muted">g</span></dd></div>
+            <div className="flex items-baseline justify-between py-3"><dt className="text-sm text-muted">Carbohydrate</dt><dd className="tabular-nums font-semibold">{totals.carbs.toFixed(1)} <span className="text-xs font-normal text-muted">g</span></dd></div>
+            <div className="flex items-baseline justify-between py-3"><dt className="text-sm text-muted">Fat</dt><dd className="tabular-nums font-semibold">{totals.fat.toFixed(1)} <span className="text-xs font-normal text-muted">g</span></dd></div>
+          </dl>
+          <p className="mt-4 text-xs leading-5 text-muted">Nutrition values are estimates and may vary with ingredients and preparation.</p>
+        </aside>
+      </div>
+    </section>
   );
 };
 

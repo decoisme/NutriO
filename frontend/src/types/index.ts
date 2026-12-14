@@ -55,7 +55,7 @@ export interface User {
   created_at: string;
 }
 
-export type ViewType = 'upload' | 'results' | 'history';
+export type ViewType = 'home' | 'upload' | 'results' | 'history';
 
 export interface ApiError {
   message: string;

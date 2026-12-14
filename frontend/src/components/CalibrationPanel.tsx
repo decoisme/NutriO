@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CircleDollarSign, CreditCard, Hand, Ruler, Scale, Utensils, X } from 'lucide-react';
 import { CalibrationData } from '../types';
 
 interface CalibrationPanelProps {
@@ -8,178 +9,108 @@ interface CalibrationPanelProps {
   loading: boolean;
 }
 
-const CalibrationPanel: React.FC<CalibrationPanelProps> = ({
-  currentPortion,
-  onCalibrate,
-  onClose,
-  loading
-}) => {
-  const [referenceObject, setReferenceObject] = useState<CalibrationData['reference_object']>('coin');
-  const [referenceSize, setReferenceSize] = useState<string>('24'); // default coin diameter
-  const [manualWeight, setManualWeight] = useState<string>(currentPortion.toString());
+const referenceObjects = [
+  { value: 'coin', label: 'Coin', description: 'Typical coin diameter', defaultSize: '24', Icon: CircleDollarSign },
+  { value: 'credit_card', label: 'Card', description: 'Standard card width', defaultSize: '85.6', Icon: CreditCard },
+  { value: 'hand', label: 'Hand', description: 'Approximate hand width', defaultSize: '80', Icon: Hand },
+  { value: 'plate', label: 'Plate', description: 'Plate diameter', defaultSize: '250', Icon: Utensils },
+  { value: 'manual', label: 'Exact weight', description: 'Enter a measured weight', defaultSize: '', Icon: Scale }
+] as const;
 
-  const referenceObjects = [
-    { value: 'coin', label: '🪙 Coin', description: 'Standard coin diameter (20-25mm)', defaultSize: '24' },
-    { value: 'credit_card', label: '💳 Credit Card', description: '85.6mm × 53.98mm', defaultSize: '85.6' },
-    { value: 'hand', label: '✋ Hand', description: 'Hand width (7-10cm)', defaultSize: '80' },
-    { value: 'plate', label: '🍽️ Plate', description: 'Plate diameter (20-30cm)', defaultSize: '250' },
-    { value: 'manual', label: '⚖️ Manual', description: 'Enter exact weight', defaultSize: '' }
-  ];
+const CalibrationPanel: React.FC<CalibrationPanelProps> = ({ currentPortion, onCalibrate, onClose, loading }) => {
+  const [referenceObject, setReferenceObject] = useState<CalibrationData['reference_object']>('coin');
+  const [referenceSize, setReferenceSize] = useState('24');
+  const [manualWeight, setManualWeight] = useState(currentPortion.toString());
 
   const handleObjectChange = (value: CalibrationData['reference_object']) => {
     setReferenceObject(value);
-    const obj = referenceObjects.find(o => o.value === value);
-    if (obj && obj.defaultSize) {
-      setReferenceSize(obj.defaultSize);
-    }
+    const selected = referenceObjects.find((object) => object.value === value);
+    if (selected?.defaultSize) setReferenceSize(selected.defaultSize);
   };
 
+  const isValid = referenceObject === 'manual'
+    ? Boolean(manualWeight) && Number(manualWeight) > 0
+    : Boolean(referenceSize) && Number(referenceSize) > 0;
+
   const handleSubmit = () => {
-    const calibrationData: CalibrationData = {
-      reference_object: referenceObject
-    };
-
-    if (referenceObject === 'manual') {
-      calibrationData.manual_weight_g = parseFloat(manualWeight);
-    } else {
-      calibrationData.reference_size_mm = parseFloat(referenceSize);
-    }
-
+    const calibrationData: CalibrationData = { reference_object: referenceObject };
+    if (referenceObject === 'manual') calibrationData.manual_weight_g = Number(manualWeight);
+    else calibrationData.reference_size_mm = Number(referenceSize);
     onCalibrate(calibrationData);
   };
 
-  const isValid = referenceObject === 'manual' 
-    ? manualWeight && parseFloat(manualWeight) > 0
-    : referenceSize && parseFloat(referenceSize) > 0;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
-          <h3 className="text-xl font-bold text-gray-800">📏 Calibrate Portion Size</h3>
-          <button
-            onClick={onClose}
-            disabled={loading}
-            className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="p-6 space-y-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-5">
+      <section role="dialog" aria-modal="true" aria-labelledby="calibration-title" className="max-h-[92vh] w-full max-w-xl overflow-y-auto bg-canvas shadow-2xl">
+        <header className="sticky top-0 z-10 flex items-start justify-between border-b border-line bg-canvas px-5 py-5 sm:px-8">
           <div>
-            <p className="text-sm text-gray-600 mb-4">
-              Improve portion estimation accuracy by using a reference object or entering the exact weight.
-            </p>
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
-              <p className="font-medium">Current estimate: {currentPortion}g</p>
-            </div>
+            <p className="editorial-kicker">Food journal · Serving</p>
+            <h2 id="calibration-title" className="editorial-title mt-2 text-3xl">Adjust your portion.</h2>
+          </div>
+          <button type="button" onClick={onClose} disabled={loading} aria-label="Close calibration" className="inline-flex h-10 w-10 items-center justify-center text-muted transition-colors hover:bg-sage/60 hover:text-ink disabled:opacity-50">
+            <X aria-hidden="true" size={19} />
+          </button>
+        </header>
+
+        <div className="space-y-7 px-5 py-6 sm:px-8 sm:py-8">
+          <div className="flex items-center justify-between border-y border-line py-4">
+            <span className="text-sm text-muted">Current estimate</span>
+            <span className="tabular-nums text-xl font-semibold">{currentPortion} <span className="text-sm font-normal text-muted">g</span></span>
           </div>
 
-          {/* Reference Object Selection */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              Choose Calibration Method:
-            </label>
-            <div className="space-y-2">
-              {referenceObjects.map((obj) => (
-                <label
-                  key={obj.value}
-                  className={`flex items-start p-3 border-2 rounded-lg cursor-pointer transition-all ${
-                    referenceObject === obj.value
-                      ? 'border-primary-500 bg-primary-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                >
+          <fieldset>
+            <legend className="mb-3 text-sm font-semibold">How would you like to adjust it?</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {referenceObjects.map(({ value, label, description, Icon }) => (
+                <label key={value} className={`cursor-pointer border p-3 transition-colors ${referenceObject === value ? 'border-botanical bg-sage/50' : 'border-line hover:border-[#b9b7aa]'}`}>
                   <input
                     type="radio"
                     name="reference"
-                    value={obj.value}
-                    checked={referenceObject === obj.value}
-                    onChange={(e) => handleObjectChange(e.target.value as CalibrationData['reference_object'])}
-                    className="mt-1"
+                    value={value}
+                    checked={referenceObject === value}
+                    onChange={() => handleObjectChange(value)}
+                    className="sr-only"
                   />
-                  <div className="ml-3 flex-1">
-                    <div className="font-medium text-gray-800">{obj.label}</div>
-                    <div className="text-sm text-gray-600">{obj.description}</div>
-                  </div>
+                  <span className="flex items-center gap-2 text-sm font-medium"><Icon aria-hidden="true" size={16} className="text-botanical" />{label}</span>
+                  <span className="mt-2 block text-xs leading-5 text-muted">{description}</span>
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
-          {/* Input Fields */}
           {referenceObject === 'manual' ? (
             <div>
-              <label htmlFor="manual-weight" className="block text-sm font-medium text-gray-700 mb-2">
-                Enter Actual Weight (grams):
-              </label>
-              <input
-                id="manual-weight"
-                type="number"
-                min="1"
-                step="1"
-                value={manualWeight}
-                onChange={(e) => setManualWeight(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                placeholder="e.g., 180"
-              />
-              <p className="mt-2 text-xs text-gray-500">
-                Use a food scale for accurate measurement
-              </p>
+              <label htmlFor="manual-weight" className="block text-sm font-medium">Measured weight <span className="text-muted">(g)</span></label>
+              <div className="mt-2 flex items-center border-b border-line focus-within:border-botanical">
+                <input id="manual-weight" type="number" min="1" step="1" value={manualWeight} onChange={(event) => setManualWeight(event.target.value)} className="min-h-12 w-full bg-transparent px-1 text-lg tabular-nums outline-none" placeholder="e.g. 180" />
+                <span className="pr-2 text-sm text-muted">g</span>
+              </div>
+              <p className="mt-2 text-xs text-muted">Use a scale reading if you have one.</p>
             </div>
           ) : (
             <div>
-              <label htmlFor="reference-size" className="block text-sm font-medium text-gray-700 mb-2">
-                Reference Size (mm):
-              </label>
-              <input
-                id="reference-size"
-                type="number"
-                min="1"
-                step="0.1"
-                value={referenceSize}
-                onChange={(e) => setReferenceSize(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                placeholder="e.g., 24"
-              />
-              <p className="mt-2 text-xs text-gray-500">
-                Measure or enter the known dimension of your reference object
-              </p>
+              <label htmlFor="reference-size" className="block text-sm font-medium">Known reference size <span className="text-muted">(mm)</span></label>
+              <div className="mt-2 flex items-center border-b border-line focus-within:border-botanical">
+                <input id="reference-size" type="number" min="1" step="0.1" value={referenceSize} onChange={(event) => setReferenceSize(event.target.value)} className="min-h-12 w-full bg-transparent px-1 text-lg tabular-nums outline-none" placeholder="e.g. 24" />
+                <span className="pr-2 text-sm text-muted">mm</span>
+              </div>
+              <p className="mt-2 text-xs text-muted">Enter the actual size of the reference object in the image.</p>
             </div>
           )}
 
-          {/* Instructions */}
-          {referenceObject !== 'manual' && (
-            <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-700">
-              <p className="font-medium mb-2">📸 How to use:</p>
-              <ol className="list-decimal list-inside space-y-1">
-                <li>Place the reference object next to your food</li>
-                <li>Measure or enter its size</li>
-                <li>Our AI will calculate the correct portion</li>
-              </ol>
-            </div>
-          )}
+          <p className="flex gap-2 border-t border-line pt-4 text-xs leading-5 text-muted">
+            <Ruler aria-hidden="true" size={15} className="mt-0.5 shrink-0 text-botanical" />
+            Portion size and nutrition remain estimates. Reference-object adjustment is available only to the extent supported by the analysis service.
+          </p>
 
-          {/* Action Buttons */}
-          <div className="flex space-x-3 pt-4">
-            <button
-              onClick={onClose}
-              disabled={loading}
-              className="flex-1 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 text-gray-800 font-semibold py-3 px-6 rounded-lg transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleSubmit}
-              disabled={loading || !isValid}
-              className="flex-1 bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
-            >
-              {loading ? 'Calibrating...' : 'Apply Calibration'}
+          <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
+            <button type="button" onClick={onClose} disabled={loading} className="min-h-11 border border-line px-5 text-sm font-medium transition-colors hover:bg-sage/40 disabled:opacity-50">Cancel</button>
+            <button type="button" onClick={handleSubmit} disabled={loading || !isValid} className="min-h-11 bg-botanical px-6 text-sm font-semibold text-white transition-colors hover:bg-[#596A47] disabled:cursor-not-allowed disabled:opacity-50">
+              {loading ? 'Applying…' : 'Apply adjustment'}
             </button>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

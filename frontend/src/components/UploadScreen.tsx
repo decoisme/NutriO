@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef, useState } from 'react';
+import { ArrowRight, Check, ImagePlus, LoaderCircle, Upload, X } from 'lucide-react';
 import { formatFileSize } from '../utils/format';
 
 interface UploadScreenProps {
@@ -10,185 +11,132 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
   const [dragActive, setDragActive] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === 'dragenter' || e.type === 'dragover') {
-      setDragActive(true);
-    } else if (e.type === 'dragleave') {
-      setDragActive(false);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    if (e.target.files && e.target.files[0]) {
-      handleFile(e.target.files[0]);
-    }
-  };
-
   const handleFile = (file: File) => {
-    // Validate file type
+    setValidationError(null);
     if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file (JPEG, PNG, etc.)');
+      setValidationError('Choose an image file, such as JPEG, PNG, or WebP.');
       return;
     }
-
-    // Validate file size (max 10MB)
     if (file.size > 10 * 1024 * 1024) {
-      alert('File size must be less than 10MB');
+      setValidationError('This image is larger than 10 MB. Choose a smaller file.');
       return;
     }
 
     setSelectedFile(file);
-    
-    // Create preview
     const reader = new FileReader();
-    reader.onloadend = () => {
-      setPreview(reader.result as string);
-    };
+    reader.onloadend = () => setPreview(reader.result as string);
     reader.readAsDataURL(file);
   };
 
-  const handleAnalyze = () => {
-    if (selectedFile) {
-      onImageUpload(selectedFile);
-    }
+  const handleDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    setDragActive(false);
+    if (event.dataTransfer.files[0]) handleFile(event.dataTransfer.files[0]);
   };
 
-  const handleReset = () => {
+  const resetImage = () => {
     setSelectedFile(null);
     setPreview(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+    setValidationError(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl shadow-lg p-8">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-16 w-16 border-b-2 border-primary-600 mb-4"></div>
-          <h3 className="text-xl font-semibold text-gray-800 mb-2">Analyzing your food...</h3>
-          <p className="text-gray-600">Our AI is identifying the food item and calculating nutrition</p>
-          <div className="mt-6 max-w-md mx-auto bg-gray-100 rounded-full h-2 overflow-hidden">
-            <div className="bg-primary-600 h-full rounded-full animate-pulse" style={{ width: '70%' }}></div>
-          </div>
+      <section className="mx-auto max-w-xl py-20 text-center" aria-live="polite" aria-busy="true">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sage text-botanical">
+          <LoaderCircle aria-hidden="true" size={25} className="animate-spin" />
         </div>
-      </div>
-    );
-  }
-
-  if (preview && selectedFile) {
-    return (
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h2 className="text-2xl font-bold text-gray-800 mb-6">📸 Review Your Image</h2>
-        
-        <div className="mb-6">
-          <img 
-            src={preview} 
-            alt="Preview" 
-            className="w-full max-h-96 object-contain rounded-lg border-2 border-gray-200"
-          />
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight">Analyzing your image</h1>
+        <p className="mt-2 text-sm leading-6 text-muted">This usually takes a few moments. Your result will appear here.</p>
+        <div className="mx-auto mt-7 h-1 w-48 overflow-hidden rounded-full bg-line">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-botanical" />
         </div>
-        
-        <div className="bg-gray-50 rounded-lg p-4 mb-6">
-          <div className="flex items-center justify-between text-sm">
-            <div>
-              <p className="font-medium text-gray-700">{selectedFile.name}</p>
-              <p className="text-gray-500 mt-1">{formatFileSize(selectedFile.size)}</p>
-            </div>
-            <button
-              onClick={handleReset}
-              className="text-primary-600 hover:text-primary-700 font-medium"
-            >
-              Change Image
-            </button>
-          </div>
-        </div>
-        
-        <button
-          onClick={handleAnalyze}
-          className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-4 px-6 rounded-lg transition-colors shadow-md hover:shadow-lg"
-        >
-          🔍 Analyze Food & Get Nutrition
-        </button>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-lg p-8">
-      <h2 className="text-2xl font-bold text-gray-800 mb-2 text-center">
-        Upload a Food Image
-      </h2>
-      <p className="text-gray-600 mb-8 text-center">
-        Take a photo or upload an image of your meal to get instant nutritional analysis
-      </p>
-      
-      <div
-        onDragEnter={handleDrag}
-        onDragLeave={handleDrag}
-        onDragOver={handleDrag}
-        onDrop={handleDrop}
-        className={`border-2 border-dashed rounded-xl p-12 text-center transition-all ${
-          dragActive 
-            ? 'border-primary-500 bg-primary-50' 
-            : 'border-gray-300 hover:border-primary-400'
-        }`}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          onChange={handleChange}
-          className="hidden"
-          id="file-upload"
-        />
-        
-        <div className="text-6xl mb-4">📸</div>
-        
-        <p className="text-lg font-medium text-gray-700 mb-2">
-          Drag and drop your food image here
-        </p>
-        <p className="text-sm text-gray-500 mb-6">
-          or
-        </p>
-        
-        <label
-          htmlFor="file-upload"
-          className="inline-block bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-6 rounded-lg cursor-pointer transition-colors"
-        >
-          Browse Files
-        </label>
-        
-        <p className="text-xs text-gray-400 mt-6">
-          Supported formats: JPEG, PNG, WebP • Max size: 10MB
-        </p>
+    <section className="mx-auto max-w-content py-5 sm:py-10">
+      <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-botanical">Food scanner</p>
+          <h1 className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-[-0.04em] text-ink sm:text-5xl">Know what’s on your plate.</h1>
+        </div>
+        <p className="max-w-sm text-sm leading-6 text-muted">Add a photo to get a food identification and an estimated nutrition breakdown.</p>
       </div>
-      
-      <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h4 className="font-semibold text-blue-900 mb-2">💡 Tips for best results:</h4>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• Take photo from directly above the food</li>
-          <li>• Ensure good lighting</li>
-          <li>• Keep the food in the center of the frame</li>
-          <li>• One food item at a time works best</li>
-        </ul>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
+        <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-subtle sm:p-6">
+          {preview && selectedFile ? (
+            <div>
+              <div className="relative overflow-hidden rounded-xl bg-raised">
+                <img src={preview} alt={`Selected food: ${selectedFile.name}`} className="image-reveal max-h-[30rem] min-h-64 w-full object-contain" />
+                <button type="button" onClick={resetImage} aria-label="Remove selected image" className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-ink/75 text-white transition-colors hover:bg-ink">
+                  <X aria-hidden="true" size={18} />
+                </button>
+              </div>
+              <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">{selectedFile.name}</p>
+                  <p className="mt-1 text-xs text-muted">{formatFileSize(selectedFile.size)}</p>
+                </div>
+                <button type="button" onClick={() => onImageUpload(selectedFile)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-botanical px-5 text-sm font-semibold text-white transition-colors hover:bg-[#D4D4D8] hover:text-[#09090B]">
+                  Analyze meal <ArrowRight aria-hidden="true" size={16} />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label="Choose a food photo or drop one here"
+              onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(event) => {
+                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                  event.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              onDragEnter={(event) => { event.preventDefault(); setDragActive(true); }}
+              onDragOver={(event) => { event.preventDefault(); setDragActive(true); }}
+              onDragLeave={(event) => { event.preventDefault(); setDragActive(false); }}
+              onDrop={handleDrop}
+              className={`flex min-h-[22rem] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-5 py-10 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-botanical sm:min-h-[27rem] ${dragActive ? 'border-botanical bg-sage/50' : 'border-line bg-raised hover:border-botanical'}`}
+            >
+              <input ref={fileInputRef} type="file" accept="image/*" onChange={(event) => { if (event.target.files?.[0]) handleFile(event.target.files[0]); }} className="sr-only" id="food-image" aria-describedby={validationError ? 'image-error' : 'image-help'} />
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-botanical shadow-sm">
+                <ImagePlus aria-hidden="true" size={25} strokeWidth={1.7} />
+              </span>
+              <h2 className="mt-5 text-lg font-semibold tracking-tight text-ink">Start with a photo of your meal</h2>
+              <p id="image-help" className="mt-2 max-w-sm text-sm leading-6 text-muted">Drag an image here or choose one from your device. Keep the food visible and well lit.</p>
+              <span aria-hidden="true" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-botanical px-5 text-sm font-semibold text-white transition-colors">
+                <Upload size={16} /> Choose photo
+              </span>
+              <p className="mt-4 text-xs text-muted">JPEG, PNG or WebP · up to 10 MB</p>
+              {validationError && <p id="image-error" role="alert" className="mt-4 text-sm font-medium text-danger">{validationError}</p>}
+            </div>
+          )}
+        </div>
+
+        <aside className="rounded-2xl bg-surface p-5 sm:p-6 lg:rounded-xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-botanical">For a clearer estimate</p>
+          <ul className="mt-5 space-y-4">
+            {['Use good, even lighting', 'Keep the food in focus', 'Photograph one meal at a time'].map((tip) => (
+              <li key={tip} className="flex gap-3 text-sm leading-5 text-ink">
+                <Check aria-hidden="true" size={17} className="mt-0.5 shrink-0 text-botanical" />{tip}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 border-t border-line pt-5">
+            <p className="text-xs leading-5 text-muted">Nutrition and portion values are estimates. Actual amounts vary with ingredients and preparation.</p>
+          </div>
+        </aside>
       </div>
-    </div>
+    </section>
   );
 };
 

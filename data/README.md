@@ -2,38 +2,74 @@
 
 ## Purpose
 
-This directory contains documentation about the dataset used in this project.
+This directory is for storing the Food-101 dataset used for training the food recognition model.
 
-**Important:** Raw datasets, especially large files or sensitive data, should NOT be committed to Git. Use `.gitignore` to exclude them.
+**⚠️ IMPORTANT:** Dataset files are **NOT** included in Git repository due to size (5GB+).
 
-## Dataset Information
+---
 
-**Dataset Name:** TBD  
-**Source:** TBD  
-**License:** TBD  
-**Version:** TBD  
-**Size:** TBD  
-**Access Date:** TBD
+## Download Dataset
+
+See [DOWNLOAD-INSTRUCTIONS.md](DOWNLOAD-INSTRUCTIONS.md) for complete instructions.
+
+**Quick start:**
+```bash
+# Download Food-101 (4.65 GB)
+wget http://data.vision.ee.ethz.ch/cvl/food-101.tar.gz
+
+# Extract here
+tar -xzf food-101.tar.gz -C .
+```
+
+---
 
 ## Directory Structure
 
 ```
 data/
-├── README.md           # This file
-├── raw/                # Original, immutable data (gitignored)
-├── processed/          # Cleaned and preprocessed data (gitignored)
-├── cache/              # Temporary cached files (gitignored)
-└── splits/             # Train/val/test split information
+├── DOWNLOAD-INSTRUCTIONS.md   # ← Read this first!
+├── README.md                   # This file
+│
+├── food-101/                   # ← Dataset (NOT in Git)
+│   ├── images/
+│   │   ├── apple_pie/
+│   │   ├── pizza/
+│   │   └── ... (101 categories)
+│   └── meta/
+│       ├── train.txt
+│       └── test.txt
+│
+└── food-101-subset/            # ← Optional: smaller subset
+    └── ... (20-30 categories)
 ```
 
-## Data Access Instructions
+---
 
-TBD — Document how team members can obtain the dataset.
+## Why Not in Git?
 
-## Data License and Ethics
+1. **Size:** 5GB+ is too large for GitHub
+2. **Efficiency:** Everyone would download on every clone
+3. **Terms:** GitHub isn't for data storage
 
-TBD — Verify dataset license allows academic use. Document any ethical considerations, privacy concerns, or usage restrictions.
+**Solution:** Download separately, .gitignored
 
-## Data Quality Notes
+---
 
-TBD — Document known issues, missing values, class distribution, biases, or preprocessing requirements.
+## For Team Members
+
+1. **Clone repo** (dataset not included)
+2. **Follow** [DOWNLOAD-INSTRUCTIONS.md](DOWNLOAD-INSTRUCTIONS.md)
+3. **Verify** extraction successful
+4. **Start training!**
+
+---
+
+## Dataset Information
+
+**Name:** Food-101  
+**Source:** ETH Zurich  
+**License:** Research and academic use  
+**Size:** 4.65 GB compressed  
+**Images:** 101,000 total  
+**Categories:** 101 food types  
+**Link:** https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/
