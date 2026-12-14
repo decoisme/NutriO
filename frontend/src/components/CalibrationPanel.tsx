@@ -62,7 +62,7 @@ const CalibrationPanel: React.FC<CalibrationPanelProps> = ({ currentPortion, onC
             <legend className="mb-3 text-sm font-semibold">How would you like to adjust it?</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {referenceObjects.map(({ value, label, description, Icon }) => (
-                <label key={value} className={`cursor-pointer border p-3 transition-colors ${referenceObject === value ? 'border-botanical bg-sage/50' : 'border-line hover:border-[#b9b7aa]'}`}>
+                <label key={value} className={`cursor-pointer border p-3 transition-colors ${referenceObject === value ? 'border-botanical bg-sage/50' : 'border-line hover:border-[#71717A]'}`}>
                   <input
                     type="radio"
                     name="reference"
@@ -105,7 +105,7 @@ const CalibrationPanel: React.FC<CalibrationPanelProps> = ({ currentPortion, onC
 
           <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
             <button type="button" onClick={onClose} disabled={loading} className="min-h-11 border border-line px-5 text-sm font-medium transition-colors hover:bg-sage/40 disabled:opacity-50">Cancel</button>
-            <button type="button" onClick={handleSubmit} disabled={loading || !isValid} className="min-h-11 bg-botanical px-6 text-sm font-semibold text-white transition-colors hover:bg-[#596A47] disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={handleSubmit} disabled={loading || !isValid} className="min-h-11 bg-[#F4F4F5] px-6 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8] disabled:cursor-not-allowed disabled:opacity-50">
               {loading ? 'Applying…' : 'Apply adjustment'}
             </button>
           </div>

@@ -37,7 +37,7 @@ const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, mealCount }) =
             onClick={() => onNavigate('home')}
             aria-current={isHome ? 'page' : undefined}
             className={`inline-flex min-h-11 items-center gap-2 border-b text-sm transition-colors ${
-              isHome ? 'border-[#B9C99F] font-semibold text-white' : 'border-transparent text-muted hover:text-ink'
+              isHome ? 'border-white font-semibold text-white' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
             <House aria-hidden="true" size={16} strokeWidth={1.7} />

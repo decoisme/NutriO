@@ -84,7 +84,7 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
                   <p className="truncate text-sm font-medium text-ink">{selectedFile.name}</p>
                   <p className="mt-1 text-xs text-muted">{formatFileSize(selectedFile.size)}</p>
                 </div>
-                <button type="button" onClick={() => onImageUpload(selectedFile)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-botanical px-5 text-sm font-semibold text-white transition-colors hover:bg-[#D4D4D8] hover:text-[#09090B]">
+                <button type="button" onClick={() => onImageUpload(selectedFile)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F4F4F5] px-5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8]">
                   Analyze meal <ArrowRight aria-hidden="true" size={16} />
                 </button>
               </div>
@@ -113,7 +113,7 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
               </span>
               <h2 className="mt-5 text-lg font-semibold tracking-tight text-ink">Start with a photo of your meal</h2>
               <p id="image-help" className="mt-2 max-w-sm text-sm leading-6 text-muted">Drag an image here or choose one from your device. Keep the food visible and well lit.</p>
-              <span aria-hidden="true" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-botanical px-5 text-sm font-semibold text-white transition-colors">
+              <span aria-hidden="true" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#F4F4F5] px-5 text-sm font-semibold text-[#09090B] transition-colors">
                 <Upload size={16} /> Choose photo
               </span>
               <p className="mt-4 text-xs text-muted">JPEG, PNG or WebP · up to 10 MB</p>

@@ -28,7 +28,7 @@ const MealHistory: React.FC<MealHistoryProps> = ({ meals, onDeleteMeal, onNewSca
           <p className="mt-4 max-w-md text-sm leading-6 text-muted">
             Saved meals will gather here, along with their estimated nutrition details.
           </p>
-          <button type="button" onClick={onNewScan} className="mt-8 inline-flex min-h-12 items-center gap-2 bg-botanical px-6 text-sm font-semibold text-white transition-colors hover:bg-[#596A47]">
+          <button type="button" onClick={onNewScan} className="mt-8 inline-flex min-h-12 items-center gap-2 bg-[#F4F4F5] px-6 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8]">
             <ScanLine aria-hidden="true" size={17} /> Scan a meal
           </button>
         </div>

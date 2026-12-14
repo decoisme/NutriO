@@ -118,7 +118,7 @@ const ResultsScreen: React.FC<ResultsScreenProps> = ({ data, onCalibrate, onSave
           </details>
 
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <button type="button" onClick={onSaveMeal} disabled={loading} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-botanical px-4 text-sm font-semibold text-white transition-colors hover:bg-[#D4D4D8] hover:text-[#09090B] disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={onSaveMeal} disabled={loading} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F4F4F5] px-4 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8] disabled:cursor-not-allowed disabled:opacity-50">
               <BookmarkPlus aria-hidden="true" size={17} /> Save to history
             </button>
             <button type="button" onClick={onNewScan} disabled={loading} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-medium transition-colors hover:bg-raised disabled:opacity-50">
