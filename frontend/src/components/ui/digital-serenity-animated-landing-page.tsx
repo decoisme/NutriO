@@ -68,7 +68,7 @@ const DigitalSerenityLandingPage: React.FC<DigitalSerenityLandingPageProps> = ({
                 src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1400&q=85"
                 alt="A colorful fresh meal in a bowl"
                 className="h-full w-full object-cover"
-                fetchPriority="high"
+                loading="eager"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" aria-hidden="true" />
               <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 py-2 text-xs font-medium text-white backdrop-blur-sm sm:left-7 sm:top-7">
