@@ -76,8 +76,13 @@ MODEL_LOADED = False
 class PredictionResponse(BaseModel):
     food_name: str
     confidence: float
-    nutrition: Dict
+    nutrition: Dict  # Nutrition data from USDA API
     alternatives: Optional[List[Dict]] = None
+    
+    # Additional fields for frontend compatibility
+    class Config:
+        # Allow arbitrary field names
+        extra = "allow"
 
 
 class CalibrationRequest(BaseModel):
@@ -267,6 +272,12 @@ async def root():
     }
 
 
+@app.options("/api/predict")
+async def predict_options():
+    """Handle CORS preflight for predict endpoint"""
+    return {"message": "OK"}
+
+
 @app.get("/health")
 async def health_check():
     """Health check endpoint for monitoring"""
@@ -288,6 +299,7 @@ async def predict_food(file: UploadFile = File(...)):
     Returns:
         PredictionResponse with food name, confidence, and nutrition
     """
+    logger.info(f"Received prediction request: {file.filename}, content_type: {file.content_type}")
     try:
         # Validate file type
         if not file.content_type.startswith("image/"):
@@ -309,12 +321,15 @@ async def predict_food(file: UploadFile = File(...)):
         # Fetch nutrition data
         nutrition = await fetch_nutrition_from_usda(food_name)
         
-        return PredictionResponse(
-            food_name=food_name,
-            confidence=confidence,
-            nutrition=nutrition,
-            alternatives=None
-        )
+        # Return response in format expected by frontend
+        return {
+            "food_name": food_name,
+            "confidence": confidence,
+            "nutrition": nutrition,
+            "nutrition_per_100g": nutrition,  # Frontend expects this field
+            "estimated_portion_g": 150,  # Default portion estimate
+            "alternatives": None
+        }
         
     except HTTPException:
         raise
@@ -412,7 +427,7 @@ async def startup_event():
                 class_names = json.load(f)
             
             # Initialize model architecture
-            model = models.resnet50(pretrained=False)
+            model = models.resnet50(weights=None)  # Use weights=None instead of pretrained=False
             num_classes = len(class_names)
             model.fc = torch.nn.Linear(model.fc.in_features, num_classes)
             

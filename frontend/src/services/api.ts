@@ -80,15 +80,29 @@ export const predictFood = async (imageFile: File): Promise<PredictionResult> =>
 
   try {
     const formData = new FormData();
-    formData.append('image', imageFile);
+    formData.append('file', imageFile);  // Backend expects 'file', not 'image'
 
-    const response = await api.post<PredictionResult>('/api/predict', formData, {
+    const response = await api.post('/api/predict', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
 
-    return response.data;
+    // Transform backend response to match frontend PredictionResult interface
+    const backendData = response.data;
+    
+    return {
+      success: true,
+      prediction: {
+        food_name: backendData.food_name,
+        confidence: backendData.confidence,
+        food_id: `food_${backendData.food_name.toLowerCase().replace(/\s+/g, '_')}`,
+        alternatives: backendData.alternatives || []
+      },
+      nutrition_per_100g: backendData.nutrition_per_100g || backendData.nutrition,
+      estimated_portion_g: backendData.estimated_portion_g || 150,
+      image_preview: URL.createObjectURL(imageFile)
+    };
   } catch (error) {
     console.error('Error predicting food:', error);
     throw new Error('Failed to predict food. Please try again.');
