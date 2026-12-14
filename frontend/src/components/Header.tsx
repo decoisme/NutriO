@@ -1,5 +1,6 @@
-import React from 'react';
-import { Camera, History, House } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { ArrowUpRight, Camera, History, House } from 'lucide-react';
 import { ViewType } from '../types';
 
 interface HeaderProps {
@@ -8,76 +9,125 @@ interface HeaderProps {
   mealCount: number;
 }
 
-const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, mealCount }) => {
-  const isHome = currentView === 'home';
-  const scanIsActive = currentView === 'upload' || currentView === 'results';
+interface NavItemProps {
+  label: string;
+  view: ViewType;
+  active: boolean;
+  number: string;
+  count?: number;
+  onNavigate: (view: ViewType) => void;
+  compact: boolean;
+}
+
+const icons = { home: House, upload: Camera, history: History };
+
+const NavItem: React.FC<NavItemProps> = ({ label, view, active, number, count, onNavigate, compact }) => {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 240, damping: 18, mass: 0.25 });
+  const springY = useSpring(y, { stiffness: 240, damping: 18, mass: 0.25 });
+  const Icon = icons[view === 'results' ? 'upload' : view as keyof typeof icons];
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    x.set((event.clientX - bounds.left - bounds.width / 2) * 0.12);
+    y.set((event.clientY - bounds.top - bounds.height / 2) * 0.12);
+  };
+
+  const resetMagnet = () => { x.set(0); y.set(0); };
 
   return (
-    <header className={`border-b ${isHome ? 'border-white/10 bg-[#09090B] text-white' : 'border-line bg-canvas text-ink'}`}>
-      <div className="mx-auto flex w-full max-w-content flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-10">
-        <a
-          href="#main-content"
-          onClick={(event) => {
-            event.preventDefault();
-            onNavigate('home');
-          }}
-          className={`group inline-flex w-fit items-center gap-3 no-underline ${isHome ? 'text-white' : 'text-ink'}`}
-          aria-label="NutriO home"
-        >
-          <span className={`editorial-title text-3xl ${isHome ? 'text-white' : 'text-ink'}`} aria-hidden="true">n.</span>
-          <span className={`block border-l pl-3 ${isHome ? 'border-white/15' : 'border-line'}`}>
-            <span className="block text-sm font-semibold leading-tight tracking-wide">NUTRIO</span>
-            <span className={`mt-1 block text-xs ${isHome ? 'text-white/60' : 'text-muted'}`}>A journal for what you eat</span>
-          </span>
-        </a>
+    <motion.button
+      type="button"
+      onClick={() => onNavigate(view)}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetMagnet}
+      style={{ x: springX, y: springY }}
+      aria-current={active ? 'page' : undefined}
+      aria-label={count !== undefined ? `${label}, ${count} saved ${count === 1 ? 'meal' : 'meals'}` : label}
+      className={`relative z-0 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-medium transition-colors sm:min-h-10 sm:gap-2 sm:px-4 ${active ? 'text-black' : 'text-white/60 hover:text-white'}`}
+    >
+      {active && <motion.span layoutId="nutrio-active-nav" className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_2px_12px_rgba(255,255,255,0.18)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+      <Icon aria-hidden="true" size={15} strokeWidth={1.8} />
+      <motion.span animate={{ opacity: compact ? 0 : 1, width: compact ? 0 : 'auto' }} transition={{ duration: 0.18 }} className="hidden overflow-hidden whitespace-nowrap sm:block">
+        {label}
+      </motion.span>
+      {count !== undefined && count > 0 && <span className={`font-mono text-[0.6rem] tabular-nums ${active ? 'text-black/55' : 'text-white/45'}`}>{count > 99 ? '99+' : count}</span>}
+      {!compact && <span className={`hidden font-mono text-[0.58rem] tabular-nums sm:inline ${active ? 'text-black/40' : 'text-white/35'}`}>{number}</span>}
+    </motion.button>
+  );
+};
 
-        <nav aria-label="Main navigation" className="flex items-center gap-5 self-start sm:self-auto sm:gap-6">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
-            aria-current={isHome ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center gap-2 border-b text-sm transition-colors ${
-              isHome ? 'border-white font-semibold text-white' : 'border-transparent text-muted hover:text-ink'
-            }`}
-          >
-            <House aria-hidden="true" size={16} strokeWidth={1.7} />
-            Home
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('upload')}
-            aria-current={scanIsActive ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center gap-2 border-b text-sm transition-colors ${
-              scanIsActive
-                ? isHome ? 'border-[#B9C99F] font-semibold text-white' : 'border-botanical font-semibold text-ink'
-                : isHome ? 'border-transparent text-white/65 hover:text-white' : 'border-transparent text-muted hover:text-ink'
-            }`}
-          >
-            <Camera aria-hidden="true" size={16} strokeWidth={1.7} />
-            Scan
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('history')}
-            aria-current={currentView === 'history' ? 'page' : undefined}
-            aria-label={`History${mealCount > 0 ? `, ${mealCount} saved ${mealCount === 1 ? 'meal' : 'meals'}` : ''}`}
-            className={`inline-flex min-h-11 items-center gap-2 border-b text-sm transition-colors ${
-              currentView === 'history'
-                ? isHome ? 'border-[#B9C99F] font-semibold text-white' : 'border-botanical font-semibold text-ink'
-                : isHome ? 'border-transparent text-white/65 hover:text-white' : 'border-transparent text-muted hover:text-ink'
-            }`}
-          >
-            <History aria-hidden="true" size={16} strokeWidth={1.7} />
-            History
-            {mealCount > 0 && (
-              <span aria-hidden="true" className={`ml-0.5 text-xs tabular-nums ${isHome ? 'text-white/60' : 'text-muted'}`}>
-                {mealCount > 99 ? '99+' : mealCount}
-              </span>
-            )}
-          </button>
-        </nav>
-      </div>
-    </header>
+const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, mealCount }) => {
+  const [compact, setCompact] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const isHome = currentView === 'home';
+  const scanIsActive = currentView === 'upload' || currentView === 'results';
+  const circumference = 2 * Math.PI * 8;
+
+  useEffect(() => {
+    const updateScroll = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      setCompact(window.scrollY > 100);
+      setScrollProgress(scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0);
+    };
+    updateScroll();
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    window.addEventListener('resize', updateScroll);
+    return () => {
+      window.removeEventListener('scroll', updateScroll);
+      window.removeEventListener('resize', updateScroll);
+    };
+  }, []);
+
+  const links: Omit<NavItemProps, 'onNavigate' | 'compact'>[] = [
+    { label: 'Home', view: 'home', active: isHome, number: '01' },
+    { label: 'Scan', view: 'upload', active: scanIsActive, number: '02' },
+    { label: 'History', view: 'history', active: currentView === 'history', number: '03', count: mealCount },
+  ];
+
+  return (
+    <>
+      <motion.header
+        initial={false}
+        animate={{ y: compact ? -2 : 0 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+        className="fixed left-1/2 top-3 z-50 w-fit max-w-[calc(100%-1.5rem)] -translate-x-1/2 sm:top-5"
+      >
+        <motion.div
+          initial={false}
+          animate={{ height: compact ? 58 : 70, paddingLeft: compact ? 14 : 20, paddingRight: compact ? 10 : 14 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+          className="mx-auto flex w-max max-w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-[#09090B]/75 text-white shadow-[0_12px_48px_rgba(0,0,0,0.38)] backdrop-blur-md sm:gap-4"
+        >
+          <a href="#main-content" onClick={(event) => { event.preventDefault(); onNavigate('home'); }} className="group inline-flex min-w-0 shrink-0 items-center gap-2.5 no-underline" aria-label="NutriO home">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] font-display text-lg leading-none transition-colors group-hover:bg-white group-hover:text-black">N</span>
+            <span className="block">
+              <span className="block text-sm font-bold leading-none tracking-[0.1em]">NutriO</span>
+              <motion.span animate={{ opacity: compact ? 0 : 1, height: compact ? 0 : 12 }} transition={{ duration: 0.18 }} className="mt-1 hidden overflow-hidden whitespace-nowrap text-[0.55rem] uppercase tracking-[0.14em] text-white/40 sm:block">Food intelligence</motion.span>
+            </span>
+          </a>
+
+          <nav aria-label="Main navigation" className="flex items-center gap-0.5 rounded-full border border-white/[0.07] bg-black/25 p-0.5 sm:gap-1 sm:p-1">
+            {links.map((link) => <NavItem key={link.view} {...link} onNavigate={onNavigate} compact={compact} />)}
+          </nav>
+
+          <motion.button type="button" onClick={() => onNavigate('upload')} whileTap={{ scale: 0.96 }} className="group relative inline-flex h-10 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-3 text-xs font-semibold text-black transition-colors hover:bg-zinc-200 sm:px-5">
+            <motion.span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-black/10 to-transparent" animate={{ x: ['0%', '520%'] }} transition={{ duration: 3.5, repeat: Infinity, repeatDelay: 2, ease: 'easeInOut' }} />
+            <Camera aria-hidden="true" size={15} />
+            <span className="hidden sm:inline">Scan a meal</span>
+            <span className="sm:hidden">Scan</span>
+            <motion.svg width="20" height="20" viewBox="0 0 20 20" className={`${compact ? 'block' : 'hidden'} -mr-1`} aria-label={`${Math.round(scrollProgress * 100)}% page progress`}>
+              <circle cx="10" cy="10" r="8" fill="none" stroke="rgba(0,0,0,0.15)" strokeWidth="1.5" />
+              <motion.circle cx="10" cy="10" r="8" fill="none" stroke="#09090B" strokeWidth="1.5" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - scrollProgress)} transform="rotate(-90 10 10)" />
+            </motion.svg>
+            <ArrowUpRight aria-hidden="true" size={14} className="hidden opacity-60 sm:block" />
+          </motion.button>
+        </motion.div>
+      </motion.header>
+      <div aria-hidden="true" className="h-[5.5rem] sm:h-24" />
+    </>
   );
 };
 
