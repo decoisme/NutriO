@@ -48,6 +48,74 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const startCamera = async () => {
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({ 
+        video: { 
+          facingMode: 'environment', // Use back camera on mobile
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        } 
+      });
+      setStream(mediaStream);
+      setShowCamera(true);
+      setValidationError(null);
+      
+      // Wait for video element to be ready
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = mediaStream;
+        }
+      }, 100);
+    } catch (error) {
+      console.error('Camera access denied:', error);
+      setValidationError('Camera access denied. Please allow camera permission or use upload instead.');
+    }
+  };
+
+  const stopCamera = () => {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      setStream(null);
+    }
+    setShowCamera(false);
+  };
+
+  const capturePhoto = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      
+      // Set canvas size to match video
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      
+      // Draw video frame to canvas
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(video, 0, 0);
+        
+        // Convert canvas to blob
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const file = new File([blob], `camera-capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
+            handleFile(file);
+            stopCamera();
+          }
+        }, 'image/jpeg', 0.9);
+      }
+    }
+  };
+
+  // Cleanup camera on unmount
+  React.useEffect(() => {
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [stream]);
+
   if (loading) {
     return (
       <section className="mx-auto max-w-xl py-20 text-center" aria-live="polite" aria-busy="true">
@@ -94,35 +162,90 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
               </div>
             </div>
           ) : (
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Choose a food photo or drop one here"
-              onClick={() => fileInputRef.current?.click()}
-              onKeyDown={(event) => {
-                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
-                  event.preventDefault();
-                  fileInputRef.current?.click();
-                }
-              }}
-              onDragEnter={(event) => { event.preventDefault(); setDragActive(true); }}
-              onDragOver={(event) => { event.preventDefault(); setDragActive(true); }}
-              onDragLeave={(event) => { event.preventDefault(); setDragActive(false); }}
-              onDrop={handleDrop}
-              className={`flex min-h-[22rem] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-5 py-10 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-botanical sm:min-h-[27rem] ${dragActive ? 'border-botanical bg-sage/50' : 'border-line bg-raised hover:border-botanical'}`}
-            >
-              <input ref={fileInputRef} type="file" accept="image/*" onChange={(event) => { if (event.target.files?.[0]) handleFile(event.target.files[0]); }} className="sr-only" id="food-image" aria-describedby={validationError ? 'image-error' : 'image-help'} />
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-botanical shadow-sm">
-                <ImagePlus aria-hidden="true" size={25} strokeWidth={1.7} />
-              </span>
-              <h2 className="mt-5 text-lg font-semibold tracking-tight text-ink">Start with a photo of your meal</h2>
-              <p id="image-help" className="mt-2 max-w-sm text-sm leading-6 text-muted">Drag an image here or choose one from your device. Keep the food visible and well lit.</p>
-              <span aria-hidden="true" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#F4F4F5] px-5 text-sm font-semibold text-[#09090B] transition-colors">
-                <Upload size={16} /> Choose photo
-              </span>
-              <p className="mt-4 text-xs text-muted">JPEG, PNG or WebP · up to 10 MB</p>
-              {validationError && <p id="image-error" role="alert" className="mt-4 text-sm font-medium text-danger">{validationError}</p>}
-            </div>
+            <>
+              {showCamera ? (
+                <div className="relative overflow-hidden rounded-xl bg-raised">
+                  <video 
+                    ref={videoRef} 
+                    autoPlay 
+                    playsInline
+                    className="max-h-[30rem] min-h-64 w-full object-cover"
+                  />
+                  <canvas ref={canvasRef} className="hidden" />
+                  
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-ink/80 to-transparent p-6">
+                    <div className="flex items-center justify-center gap-4">
+                      <button
+                        type="button"
+                        onClick={stopCamera}
+                        className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white/90 px-5 text-sm font-semibold text-ink transition-colors hover:bg-white"
+                      >
+                        <X size={16} /> Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={capturePhoto}
+                        className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-botanical text-white transition-transform hover:scale-105 active:scale-95"
+                        aria-label="Take photo"
+                      >
+                        <Camera size={24} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Choose a food photo or drop one here"
+                  onClick={() => fileInputRef.current?.click()}
+                  onKeyDown={(event) => {
+                    if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                      event.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  onDragEnter={(event) => { event.preventDefault(); setDragActive(true); }}
+                  onDragOver={(event) => { event.preventDefault(); setDragActive(true); }}
+                  onDragLeave={(event) => { event.preventDefault(); setDragActive(false); }}
+                  onDrop={handleDrop}
+                  className={`flex min-h-[22rem] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-5 py-10 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-botanical sm:min-h-[27rem] ${dragActive ? 'border-botanical bg-sage/50' : 'border-line bg-raised hover:border-botanical'}`}
+                >
+                  <input ref={fileInputRef} type="file" accept="image/*" onChange={(event) => { if (event.target.files?.[0]) handleFile(event.target.files[0]); }} className="sr-only" id="food-image" aria-describedby={validationError ? 'image-error' : 'image-help'} />
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-botanical shadow-sm">
+                    <ImagePlus aria-hidden="true" size={25} strokeWidth={1.7} />
+                  </span>
+                  <h2 className="mt-5 text-lg font-semibold tracking-tight text-ink">Start with a photo of your meal</h2>
+                  <p id="image-help" className="mt-2 max-w-sm text-sm leading-6 text-muted">Drag an image here or choose one from your device. Keep the food visible and well lit.</p>
+                  
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        fileInputRef.current?.click();
+                      }}
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#F4F4F5] px-5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8]"
+                    >
+                      <Upload size={16} /> Upload photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startCamera();
+                      }}
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-raised"
+                    >
+                      <Camera size={16} /> Take photo
+                    </button>
+                  </div>
+                  
+                  <p className="mt-4 text-xs text-muted">JPEG, PNG or WebP · up to 10 MB</p>
+                  {validationError && <p id="image-error" role="alert" className="mt-4 text-sm font-medium text-danger">{validationError}</p>}
+                </div>
+              )}
+            </>
           )}
         </div>
 
