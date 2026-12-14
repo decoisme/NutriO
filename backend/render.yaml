@@ -2,13 +2,13 @@ services:
   - type: web
     name: nutrio-api
     env: python
-    region: singapore  # Pilih region terdekat: singapore/oregon/frankfurt
-    plan: free  # Free tier
-    buildCommand: pip install -r requirements.txt && python download_model.py
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    region: singapore
+    plan: free
+    buildCommand: cd backend && pip install -r requirements.txt && python download_model.py
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: USDA_API_KEY
-        sync: false  # Will set manually in Render dashboard
+        sync: false
       - key: PYTHON_VERSION
         value: 3.11.0
     healthCheckPath: /health
