@@ -296,13 +296,14 @@ async def health_check():
 @app.post("/api/predict", response_model=PredictionResponse)
 async def predict_food(file: UploadFile = File(...)):
     """
-    Predict food from uploaded image
+    Predict food from uploaded image - automatically handles single or multiple foods
     
     Args:
         file: Image file (JPG, PNG)
     
     Returns:
         PredictionResponse with food name, confidence, and nutrition
+        If multiple foods detected with high confidence, returns multi-detection result
     """
     logger.info(f"Received prediction request: {file.filename}, content_type: {file.content_type}")
     try:
@@ -313,7 +314,55 @@ async def predict_food(file: UploadFile = File(...)):
         # Read image data
         image_data = await file.read()
         
-        # Predict food using real model or fallback to mock
+        # Try multi-detection first if model loaded
+        if MODEL_LOADED and MULTI_DETECTOR:
+            try:
+                from PIL import Image
+                import io
+                
+                image = Image.open(io.BytesIO(image_data)).convert('RGB')
+                
+                # Detect multiple foods
+                detections = MULTI_DETECTOR.detect_multiple_foods(image, max_detections=5)
+                
+                # If multiple distinct foods detected with good confidence
+                if len(detections) >= 2:
+                    # Check if detections are distinct (not all same food)
+                    unique_foods = set(det['food_name'] for det in detections)
+                    
+                    if len(unique_foods) >= 2:
+                        logger.info(f"Multi-food detected: {len(detections)} items")
+                        
+                        # Fetch nutrition for each
+                        results = []
+                        for det in detections:
+                            nutrition = await fetch_nutrition_from_usda(det['food_name'])
+                            results.append({
+                                "food_name": det['food_name'],
+                                "confidence": det['confidence'],
+                                "nutrition": nutrition,
+                                "bounding_box": det['bbox']
+                            })
+                        
+                        # Calculate combined nutrition
+                        combined_nutrition = calculate_combined_nutrition([r['nutrition'] for r in results])
+                        
+                        # Return multi-detection format
+                        return {
+                            "food_name": f"{len(results)} items detected",
+                            "confidence": sum(r['confidence'] for r in results) / len(results),
+                            "nutrition": combined_nutrition,
+                            "nutrition_per_100g": combined_nutrition,
+                            "estimated_portion_g": 150 * len(results),
+                            "is_multi_detection": True,
+                            "detections": results,
+                            "total_items": len(results),
+                            "alternatives": None
+                        }
+            except Exception as e:
+                logger.warning(f"Multi-detection failed, falling back to single: {e}")
+        
+        # Fallback to single food prediction
         if MODEL_LOADED:
             prediction = predict_food_real(image_data)
         else:
@@ -326,13 +375,15 @@ async def predict_food(file: UploadFile = File(...)):
         # Fetch nutrition data
         nutrition = await fetch_nutrition_from_usda(food_name)
         
-        # Return response in format expected by frontend
+        # Return single detection format
         return {
             "food_name": food_name,
             "confidence": confidence,
             "nutrition": nutrition,
-            "nutrition_per_100g": nutrition,  # Frontend expects this field
-            "estimated_portion_g": 150,  # Default portion estimate
+            "nutrition_per_100g": nutrition,
+            "estimated_portion_g": 150,
+            "is_multi_detection": False,
+            "detections": None,
             "alternatives": None
         }
         

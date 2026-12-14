@@ -4,7 +4,7 @@ import DigitalSerenityLandingPage from './components/ui/digital-serenity-animate
 import Header from './components/Header';
 import UploadScreen from './components/UploadScreen';
 import LiveDetection from './components/LiveDetection';
-import ResultsScreen from './components/ResultsScreen';
+import UnifiedResultsScreen from './components/UnifiedResultsScreen';
 import MealHistory from './components/MealHistory';
 import CalibrationPanel from './components/CalibrationPanel';
 import ExplainableAnalysis from './components/ExplainableAnalysis';
@@ -236,7 +236,7 @@ function App() {
         
         {currentView === 'results' && predictionData && (
           <>
-            <ResultsScreen 
+            <UnifiedResultsScreen 
               data={predictionData}
               onCalibrate={() => setShowCalibration(true)}
               onSaveMeal={handleSaveMeal}
