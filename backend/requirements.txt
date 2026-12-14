@@ -5,6 +5,7 @@ python-multipart>=0.0.34
 
 # HTTP client
 httpx>=0.29.0
+requests>=2.31.0  # For model download script
 
 # Environment variables
 python-dotenv>=1.2.4
