@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Upload, Camera } from 'lucide-react';
 import DigitalSerenityLandingPage from './components/ui/digital-serenity-animated-landing-page';
 import Header from './components/Header';
 import UploadScreen from './components/UploadScreen';
+import LiveDetection from './components/LiveDetection';
 import ResultsScreen from './components/ResultsScreen';
 import MealHistory from './components/MealHistory';
 import CalibrationPanel from './components/CalibrationPanel';
@@ -18,6 +19,7 @@ function App() {
   const [showCalibration, setShowCalibration] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uploadMode, setUploadMode] = useState<'upload' | 'live'>('upload');
 
   // Load meal history on mount
   useEffect(() => {
@@ -36,14 +38,20 @@ function App() {
     }
   };
 
-  const handleImageUpload = async (imageFile: File) => {
+  const handleImageUpload = async (imageFile: File, existingResult?: any) => {
     setLoading(true);
     setError(null);
     
     try {
-      const result = await predictFood(imageFile);
-      setPredictionData(result);
-      setCurrentView('results');
+      // If we already have a result from live detection, use it
+      if (existingResult) {
+        setPredictionData(existingResult);
+        setCurrentView('results');
+      } else {
+        const result = await predictFood(imageFile);
+        setPredictionData(result);
+        setCurrentView('results');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
       console.error('Upload error:', err);
@@ -180,10 +188,48 @@ function App() {
         )}
 
         {currentView === 'upload' && (
-          <UploadScreen 
-            onImageUpload={handleImageUpload}
-            loading={loading}
-          />
+          <div className="space-y-6">
+            {/* Mode Toggle */}
+            <div className="flex justify-center">
+              <div className="inline-flex rounded-xl bg-raised border border-line p-1 shadow-subtle">
+                <button
+                  onClick={() => setUploadMode('upload')}
+                  className={`flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all ${
+                    uploadMode === 'upload'
+                      ? 'bg-botanical text-canvas shadow-sm'
+                      : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  <Upload size={16} strokeWidth={2} />
+                  Upload Photo
+                </button>
+                <button
+                  onClick={() => setUploadMode('live')}
+                  className={`flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all ${
+                    uploadMode === 'live'
+                      ? 'bg-botanical text-canvas shadow-sm'
+                      : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  <Camera size={16} strokeWidth={2} />
+                  Live Detection
+                </button>
+              </div>
+            </div>
+
+            {/* Upload or Live Detection */}
+            {uploadMode === 'upload' ? (
+              <UploadScreen 
+                onImageUpload={handleImageUpload}
+                loading={loading}
+              />
+            ) : (
+              <LiveDetection
+                onDetectionComplete={handleImageUpload}
+                apiUrl={process.env.REACT_APP_API_URL || 'http://localhost:8000'}
+              />
+            )}
+          </div>
         )}
         
         {currentView === 'results' && predictionData && (

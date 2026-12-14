@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Camera, Loader2, ScanLine, X, Zap } from 'lucide-react';
+import { Camera, Loader2, ScanLine, X, Zap, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface LiveDetectionProps {
   onDetectionComplete: (file: File, result?: any) => void;
@@ -163,19 +163,19 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
 
   if (!isActive) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-6 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sage/50 text-botanical">
+      <div className="rounded-2xl border border-line bg-surface p-6 text-center shadow-subtle">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sage text-botanical shadow-sm">
           <Camera size={28} strokeWidth={1.7} />
         </div>
-        <h3 className="mt-4 text-lg font-semibold text-ink">Live Food Detection</h3>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink">Live Food Detection</h3>
+        <p className="mt-2 max-w-md mx-auto text-sm leading-6 text-muted">
           Point your camera at food and get instant identification with nutrition info.
         </p>
         <button
           onClick={startCamera}
-          className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-botanical px-6 text-sm font-semibold text-white transition-colors hover:bg-opacity-90"
+          className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-botanical px-6 text-sm font-semibold text-canvas transition-colors hover:bg-opacity-90"
         >
-          <Zap size={16} />
+          <Zap size={16} strokeWidth={2} />
           Start Live Detection
         </button>
       </div>
@@ -184,7 +184,7 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 shadow-subtle sm:p-6">
-      <div className="relative overflow-hidden rounded-xl bg-black">
+      <div className="relative overflow-hidden rounded-xl bg-raised">
         {/* Video Stream */}
         <video
           ref={videoRef}
@@ -205,34 +205,38 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
             <div 
               className={`w-64 h-64 sm:w-80 sm:h-80 border-4 rounded-2xl transition-all duration-300 ${
                 detecting 
-                  ? 'border-yellow-400 shadow-lg shadow-yellow-400/50' 
+                  ? 'border-botanical animate-pulse' 
                   : result 
-                    ? 'border-green-400 shadow-lg shadow-green-400/50'
-                    : 'border-botanical/60 border-dashed'
+                    ? 'border-botanical shadow-lg'
+                    : 'border-botanical/40 border-dashed'
               }`}
             />
             
             {/* Corner Markers */}
-            <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-botanical" />
-            <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-botanical" />
-            <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-botanical" />
-            <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-botanical" />
+            {!detecting && !result && (
+              <>
+                <div className="absolute -top-1 -left-1 w-8 h-8 border-t-4 border-l-4 border-botanical rounded-tl-lg" />
+                <div className="absolute -top-1 -right-1 w-8 h-8 border-t-4 border-r-4 border-botanical rounded-tr-lg" />
+                <div className="absolute -bottom-1 -left-1 w-8 h-8 border-b-4 border-l-4 border-botanical rounded-bl-lg" />
+                <div className="absolute -bottom-1 -right-1 w-8 h-8 border-b-4 border-r-4 border-botanical rounded-br-lg" />
+              </>
+            )}
           </div>
 
           {/* Instructions */}
           {!detecting && !result && (
-            <div className="absolute bottom-32 left-0 right-0 text-center">
-              <p className="inline-block bg-black/70 backdrop-blur-sm px-4 py-2 rounded-full text-white text-sm font-medium">
-                <ScanLine size={16} className="inline mr-2" />
-                Frame food within the box
-              </p>
+            <div className="absolute bottom-32 left-0 right-0 text-center px-4">
+              <div className="inline-flex items-center gap-2 bg-surface/90 backdrop-blur-sm px-4 py-2 rounded-full border border-line shadow-subtle">
+                <ScanLine size={16} className="text-botanical" />
+                <span className="text-sm font-medium text-ink">Frame food within the box</span>
+              </div>
             </div>
           )}
 
           {/* Countdown */}
           {countdown && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-8xl font-bold text-white animate-ping">
+            <div className="absolute inset-0 flex items-center justify-center bg-canvas/40 backdrop-blur-sm">
+              <div className="text-9xl font-bold text-botanical animate-ping">
                 {countdown}
               </div>
             </div>
@@ -241,9 +245,9 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
           {/* Detecting Status */}
           {detecting && !countdown && (
             <div className="absolute top-4 left-4 right-4 flex justify-center">
-              <div className="bg-yellow-500/90 backdrop-blur-sm px-4 py-2 rounded-lg flex items-center gap-2 text-white font-medium">
-                <Loader2 size={18} className="animate-spin" />
-                Analyzing food...
+              <div className="bg-surface/90 backdrop-blur-sm border border-botanical px-4 py-2 rounded-xl flex items-center gap-2 shadow-subtle">
+                <Loader2 size={18} className="animate-spin text-botanical" />
+                <span className="text-sm font-semibold text-ink">Analyzing food...</span>
               </div>
             </div>
           )}
@@ -251,21 +255,24 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
           {/* Result Overlay */}
           {result && !detecting && (
             <div className="absolute top-4 left-4 right-4">
-              <div className="bg-green-500/95 backdrop-blur-sm p-4 rounded-xl text-white">
+              <div className="bg-surface/95 backdrop-blur-sm border border-botanical rounded-xl p-4 shadow-subtle">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
-                    <p className="text-xs font-medium opacity-90">Detected:</p>
-                    <p className="text-2xl font-bold capitalize mt-1">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 size={18} className="text-botanical shrink-0" />
+                      <p className="text-xs font-semibold uppercase tracking-wider text-botanical">Detected</p>
+                    </div>
+                    <p className="text-2xl font-semibold capitalize mt-2 text-ink">
                       {result.food_name}
                     </p>
-                    <div className="mt-2 flex items-center gap-2">
-                      <div className="flex-1 bg-white/20 rounded-full h-2 overflow-hidden">
+                    <div className="mt-3 flex items-center gap-3">
+                      <div className="flex-1 bg-line rounded-full h-2 overflow-hidden">
                         <div 
-                          className="bg-white h-full rounded-full transition-all duration-500"
+                          className="bg-botanical h-full rounded-full transition-all duration-500"
                           style={{ width: `${result.confidence * 100}%` }}
                         />
                       </div>
-                      <span className="text-sm font-semibold">
+                      <span className="text-sm font-semibold text-ink tabular-nums">
                         {(result.confidence * 100).toFixed(0)}%
                       </span>
                     </div>
@@ -274,8 +281,9 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
                 </div>
                 
                 {result.confidence > 0.7 && (
-                  <p className="mt-3 text-xs opacity-90 text-center">
-                    ✨ Auto-advancing in 2 seconds...
+                  <p className="mt-3 text-xs text-muted text-center flex items-center justify-center gap-1">
+                    <Zap size={12} className="text-botanical" />
+                    Auto-advancing in 2 seconds...
                   </p>
                 )}
               </div>
@@ -289,10 +297,10 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
             {/* Close Button */}
             <button
               onClick={stopCamera}
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm text-white transition-colors hover:bg-black/80"
+              className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface/90 backdrop-blur-sm border border-line text-ink transition-colors hover:bg-raised shadow-subtle"
               aria-label="Close camera"
             >
-              <X size={20} />
+              <X size={20} strokeWidth={2} />
             </button>
 
             {/* Detect Button */}
@@ -300,22 +308,22 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
               <button
                 onClick={captureAndDetect}
                 disabled={detecting}
-                className={`flex-1 max-w-xs h-14 rounded-full font-semibold text-white transition-all ${
+                className={`flex-1 max-w-xs min-h-12 rounded-xl font-semibold transition-all shadow-subtle ${
                   detecting
-                    ? 'bg-yellow-500 cursor-not-allowed'
-                    : 'bg-botanical hover:bg-opacity-90 hover:scale-105 active:scale-95'
+                    ? 'bg-sage border border-line text-muted cursor-not-allowed'
+                    : 'bg-botanical border border-botanical text-canvas hover:bg-opacity-90'
                 }`}
               >
                 {detecting ? (
-                  <>
-                    <Loader2 size={20} className="inline mr-2 animate-spin" />
+                  <span className="flex items-center justify-center gap-2">
+                    <Loader2 size={18} className="animate-spin" />
                     Detecting...
-                  </>
+                  </span>
                 ) : (
-                  <>
-                    <ScanLine size={20} className="inline mr-2" />
+                  <span className="flex items-center justify-center gap-2">
+                    <ScanLine size={18} strokeWidth={2} />
                     Detect Food
-                  </>
+                  </span>
                 )}
               </button>
             )}
@@ -324,9 +332,12 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
             {result && !detecting && (
               <button
                 onClick={useThisResult}
-                className="flex-1 max-w-xs h-14 rounded-full bg-green-500 font-semibold text-white transition-all hover:bg-green-600 hover:scale-105 active:scale-95"
+                className="flex-1 max-w-xs min-h-12 rounded-xl bg-botanical border border-botanical font-semibold text-canvas transition-all hover:bg-opacity-90 shadow-subtle"
               >
-                ✓ Use This Result
+                <span className="flex items-center justify-center gap-2">
+                  <CheckCircle2 size={18} strokeWidth={2} />
+                  Use This Result
+                </span>
               </button>
             )}
           </div>
@@ -335,15 +346,29 @@ const LiveDetection: React.FC<LiveDetectionProps> = ({ onDetectionComplete, apiU
 
       {/* Error Message */}
       {error && (
-        <div className="mt-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-800">
-          <p className="font-medium">⚠️ {error}</p>
+        <div className="mt-4 rounded-xl border border-danger/30 bg-surface p-4 shadow-subtle">
+          <div className="flex gap-3">
+            <AlertCircle size={18} className="shrink-0 text-danger mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-danger">Detection Error</p>
+              <p className="mt-1 text-sm text-muted">{error}</p>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Tips */}
-      <div className="mt-4 rounded-lg bg-sage/30 border border-botanical/20 p-3 text-xs text-muted space-y-1">
-        <p>💡 <strong>Tip:</strong> Good lighting improves accuracy</p>
-        <p>📱 <strong>Note:</strong> First detection may take 30-60 seconds (server wake-up)</p>
+      <div className="mt-4 rounded-xl border border-line bg-raised p-4">
+        <div className="space-y-2 text-xs text-muted">
+          <div className="flex items-start gap-2">
+            <Zap size={14} className="shrink-0 text-botanical mt-0.5" />
+            <p><span className="font-semibold text-ink">Tip:</span> Good lighting improves accuracy</p>
+          </div>
+          <div className="flex items-start gap-2">
+            <Camera size={14} className="shrink-0 text-botanical mt-0.5" />
+            <p><span className="font-semibold text-ink">Note:</span> First detection may take 30-60 seconds (server wake-up)</p>
+          </div>
+        </div>
       </div>
     </div>
   );
