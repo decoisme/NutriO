@@ -1,4 +1,4 @@
-# 🍔 NutriScan Backend API
+# 🍔 NutriO Backend API
 
 FastAPI backend untuk food recognition dan nutrition analysis.
 

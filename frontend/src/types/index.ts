@@ -1,4 +1,4 @@
-// Core data types for NutriScan application
+// Core data types for NutriO application
 
 export interface NutritionData {
   calories: number;

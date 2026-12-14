@@ -1,5 +1,5 @@
 """
-NutriScan Backend API
+NutriO Backend API
 FastAPI server untuk food recognition dan nutrition analysis
 """
 
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # Initialize FastAPI
 app = FastAPI(
-    title="NutriScan API",
+    title="NutriO API",
     description="Food recognition and nutrition analysis API",
     version="1.0.0"
 )
@@ -208,7 +208,7 @@ def predict_food_mock(image_data: bytes) -> Dict:
 async def root():
     """Root endpoint"""
     return {
-        "message": "NutriScan API",
+        "message": "NutriO API",
         "version": "1.0.0",
         "status": "running",
         "model_loaded": MODEL_LOADED,
@@ -354,7 +354,7 @@ async def startup_event():
     """Load model on startup"""
     global MODEL, MODEL_LOADED
     
-    logger.info("Starting NutriScan API...")
+    logger.info("Starting NutriO API...")
     
     # TODO: Load ML model here after training
     # model_path = "models/food_classifier.pth"

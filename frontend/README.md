@@ -1,6 +1,6 @@
-# NutriScan Frontend
+# NutriO Frontend
 
-React + TypeScript frontend for NutriScan - AI-Powered Nutritional Scanner.
+React + TypeScript frontend for NutriO - AI-Powered Nutritional Scanner.
 
 ## Tech Stack
 

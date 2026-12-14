@@ -22,7 +22,7 @@ const Header: React.FC<HeaderProps> = ({ currentView, onNavigate, mealCount }) =
             onNavigate('home');
           }}
           className={`group inline-flex w-fit items-center gap-3 no-underline ${isHome ? 'text-white' : 'text-ink'}`}
-          aria-label="NutriScan home"
+          aria-label="NutriO home"
         >
           <span className={`editorial-title text-3xl ${isHome ? 'text-white' : 'text-ink'}`} aria-hidden="true">n.</span>
           <span className={`block border-l pl-3 ${isHome ? 'border-white/15' : 'border-line'}`}>

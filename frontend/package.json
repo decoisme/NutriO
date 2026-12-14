@@ -1,8 +1,8 @@
 {
-  "name": "nutriscan-frontend",
+  "name": "nutrio-frontend",
   "version": "0.1.0",
   "private": true,
-  "description": "NutriScan - AI-Powered Nutritional Scanner Frontend",
+  "description": "NutriO - AI-Powered Nutritional Scanner Frontend",
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
     "@types/node": "^20.10.0",

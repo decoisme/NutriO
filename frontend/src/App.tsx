@@ -264,7 +264,7 @@ function App() {
       
       {currentView !== 'home' && (
         <footer className="mt-12 border-t border-line bg-surface/70 px-4 py-6 text-center text-sm text-muted sm:px-8">
-          <p className="font-medium text-ink">NutriScan</p>
+          <p className="font-medium text-ink">NutriO</p>
           <p className="mt-1 text-xs">Nutrition values are estimates and are not medical advice.</p>
         </footer>
       )}
