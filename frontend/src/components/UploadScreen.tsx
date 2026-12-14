@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowRight, Check, ImagePlus, LoaderCircle, Upload, X } from 'lucide-react';
+import { ArrowRight, Camera, Check, ImagePlus, LoaderCircle, Upload, X } from 'lucide-react';
 import { formatFileSize } from '../utils/format';
 
 interface UploadScreenProps {
@@ -12,7 +12,11 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
   const [preview, setPreview] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [showCamera, setShowCamera] = useState(false);
+  const [stream, setStream] = useState<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const handleFile = (file: File) => {
     setValidationError(null);
