@@ -3,6 +3,9 @@ fastapi>=0.168.0
 uvicorn[standard]>=0.56.0
 python-multipart>=0.0.34
 
+# Gradio for HF Spaces
+gradio>=4.44.0
+
 # HTTP client
 httpx>=0.29.0
 requests>=2.31.0  # For model download script
