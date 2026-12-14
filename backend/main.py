@@ -13,6 +13,11 @@ import json
 import httpx
 from dotenv import load_dotenv
 import logging
+import torch
+import torchvision.transforms as transforms
+from torchvision import models
+from PIL import Image
+import io
 
 # Load environment variables
 load_dotenv()
@@ -178,22 +183,63 @@ def get_default_nutrition() -> Dict:
     }
 
 
+def predict_food_real(image_data: bytes) -> Dict:
+    """
+    Real prediction using trained PyTorch model
+    """
+    if not MODEL_LOADED or MODEL is None:
+        raise HTTPException(status_code=503, detail="Model not loaded")
+    
+    try:
+        # Load image
+        image = Image.open(io.BytesIO(image_data)).convert('RGB')
+        
+        # Preprocess
+        transform = MODEL['transform']
+        image_tensor = transform(image).unsqueeze(0)  # Add batch dimension
+        
+        # Predict
+        device = MODEL['device']
+        model = MODEL['model']
+        
+        with torch.no_grad():
+            image_tensor = image_tensor.to(device)
+            outputs = model(image_tensor)
+            probabilities = torch.nn.functional.softmax(outputs, dim=1)
+            confidence, predicted = torch.max(probabilities, 1)
+        
+        # Get class name
+        class_idx = predicted.item()
+        class_name = MODEL['class_names'][class_idx]
+        confidence_score = confidence.item()
+        
+        # Clean class name (replace underscores with spaces)
+        food_name = class_name.replace('_', ' ').title()
+        
+        return {
+            "name": food_name,
+            "confidence": round(confidence_score, 2)
+        }
+    except Exception as e:
+        logger.error(f"Prediction error: {e}")
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
+
+
 def predict_food_mock(image_data: bytes) -> Dict:
     """
-    Mock prediction function - returns random result
-    Replace this with actual model inference after training
+    Mock prediction function - fallback when model not loaded
     """
     import random
     
     mock_foods = [
-        {"name": "pizza", "confidence": 0.92},
-        {"name": "burger", "confidence": 0.88},
-        {"name": "salad", "confidence": 0.85},
-        {"name": "rice", "confidence": 0.90},
-        {"name": "apple", "confidence": 0.95},
-        {"name": "banana", "confidence": 0.93},
-        {"name": "chicken", "confidence": 0.87},
-        {"name": "pasta", "confidence": 0.89},
+        {"name": "Pizza", "confidence": 0.92},
+        {"name": "Burger", "confidence": 0.88},
+        {"name": "Salad", "confidence": 0.85},
+        {"name": "Rice", "confidence": 0.90},
+        {"name": "Apple", "confidence": 0.95},
+        {"name": "Banana", "confidence": 0.93},
+        {"name": "Chicken", "confidence": 0.87},
+        {"name": "Pasta", "confidence": 0.89},
     ]
     
     result = random.choice(mock_foods)
@@ -250,12 +296,11 @@ async def predict_food(file: UploadFile = File(...)):
         # Read image data
         image_data = await file.read()
         
-        # Predict food (currently mock - replace with real model)
+        # Predict food using real model or fallback to mock
         if MODEL_LOADED:
-            # TODO: Use real model inference
-            # prediction = model.predict(image_data)
-            prediction = predict_food_mock(image_data)
+            prediction = predict_food_real(image_data)
         else:
+            logger.warning("Model not loaded, using mock prediction")
             prediction = predict_food_mock(image_data)
         
         food_name = prediction["name"]
@@ -356,14 +401,46 @@ async def startup_event():
     
     logger.info("Starting NutriO API...")
     
-    # TODO: Load ML model here after training
-    # model_path = "models/food_classifier.pth"
-    # if os.path.exists(model_path):
-    #     MODEL = load_model(model_path)
-    #     MODEL_LOADED = True
-    #     logger.info("Model loaded successfully")
-    # else:
-    #     logger.warning(f"Model not found at {model_path}, using mock predictions")
+    # Load ML model
+    model_path = os.path.join(os.path.dirname(__file__), "models", "food_classifier.pth")
+    class_names_path = os.path.join(os.path.dirname(__file__), "models", "class_names.json")
+    
+    if os.path.exists(model_path) and os.path.exists(class_names_path):
+        try:
+            # Load class names
+            with open(class_names_path, 'r') as f:
+                class_names = json.load(f)
+            
+            # Initialize model architecture
+            model = models.resnet50(pretrained=False)
+            num_classes = len(class_names)
+            model.fc = torch.nn.Linear(model.fc.in_features, num_classes)
+            
+            # Load trained weights
+            device = torch.device("cpu")  # Use CPU on server
+            model.load_state_dict(torch.load(model_path, map_location=device))
+            model.eval()
+            
+            # Store globally
+            MODEL = {
+                'model': model,
+                'class_names': class_names,
+                'device': device,
+                'transform': transforms.Compose([
+                    transforms.Resize((224, 224)),
+                    transforms.ToTensor(),
+                    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+                ])
+            }
+            MODEL_LOADED = True
+            
+            logger.info(f"✅ Model loaded successfully! Classes: {num_classes}")
+        except Exception as e:
+            logger.error(f"❌ Failed to load model: {e}")
+            MODEL_LOADED = False
+    else:
+        logger.warning(f"⚠️ Model files not found, using mock predictions")
+        logger.warning(f"   Expected: {model_path}")
     
     logger.info("API ready!")
 

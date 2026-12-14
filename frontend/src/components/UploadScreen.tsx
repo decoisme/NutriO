@@ -132,20 +132,20 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
   }
 
   return (
-    <section className="mx-auto max-w-content py-5 sm:py-10">
+    <section className="mx-auto max-w-content py-5 sm:py-8">
       <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-botanical">Food scanner</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Food scanner</p>
           <h1 className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-[-0.04em] text-ink sm:text-5xl">Know what’s on your plate.</h1>
         </div>
         <p className="max-w-sm text-sm leading-6 text-muted">Add a photo to get a food identification and an estimated nutrition breakdown.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
-        <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-subtle sm:p-6">
+        <div className="min-w-0 rounded-[1.5rem] border border-white/10 bg-white/[0.025] p-4 shadow-subtle backdrop-blur-md sm:p-6">
           {preview && selectedFile ? (
             <div>
-              <div className="relative overflow-hidden rounded-xl bg-raised">
+              <div className="relative overflow-hidden rounded-[1.25rem] bg-black/30">
                 <img src={preview} alt={`Selected food: ${selectedFile.name}`} className="image-reveal max-h-[30rem] min-h-64 w-full object-contain" />
                 <button type="button" onClick={resetImage} aria-label="Remove selected image" className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-ink/75 text-white transition-colors hover:bg-ink">
                   <X aria-hidden="true" size={18} />
@@ -156,7 +156,7 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
                   <p className="truncate text-sm font-medium text-ink">{selectedFile.name}</p>
                   <p className="mt-1 text-xs text-muted">{formatFileSize(selectedFile.size)}</p>
                 </div>
-                <button type="button" onClick={() => onImageUpload(selectedFile)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F4F4F5] px-5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8]">
+                <button type="button" onClick={() => onImageUpload(selectedFile)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#F4F4F5] px-5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8]">
                   Analyze meal <ArrowRight aria-hidden="true" size={16} />
                 </button>
               </div>
@@ -164,7 +164,7 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
           ) : (
             <>
               {showCamera ? (
-                <div className="relative overflow-hidden rounded-xl bg-raised">
+                <div className="relative overflow-hidden rounded-[1.25rem] bg-black/30">
                   <video 
                     ref={videoRef} 
                     autoPlay 
@@ -225,7 +225,7 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
                         e.stopPropagation();
                         fileInputRef.current?.click();
                       }}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#F4F4F5] px-5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8]"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#F4F4F5] px-5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8]"
                     >
                       <Upload size={16} /> Upload photo
                     </button>
@@ -235,7 +235,7 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
                         e.stopPropagation();
                         startCamera();
                       }}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-raised"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-5 text-sm font-semibold text-ink transition-colors hover:bg-raised"
                     >
                       <Camera size={16} /> Take photo
                     </button>
@@ -249,7 +249,7 @@ const UploadScreen: React.FC<UploadScreenProps> = ({ onImageUpload, loading }) =
           )}
         </div>
 
-        <aside className="rounded-2xl bg-surface p-5 sm:p-6 lg:rounded-xl">
+        <aside className="rounded-[1.5rem] border border-white/10 bg-white/[0.025] p-5 backdrop-blur-md sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-botanical">For a clearer estimate</p>
           <ul className="mt-5 space-y-4">
             {['Use good, even lighting', 'Keep the food in focus', 'Photograph one meal at a time'].map((tip) => (

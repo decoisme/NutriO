@@ -40,9 +40,9 @@ const CalibrationPanel: React.FC<CalibrationPanelProps> = ({ currentPortion, onC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-5">
-      <section role="dialog" aria-modal="true" aria-labelledby="calibration-title" className="max-h-[92vh] w-full max-w-xl overflow-y-auto bg-canvas shadow-2xl">
-        <header className="sticky top-0 z-10 flex items-start justify-between border-b border-line bg-canvas px-5 py-5 sm:px-8">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-md sm:items-center sm:p-5">
+      <section role="dialog" aria-modal="true" aria-labelledby="calibration-title" className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-[1.75rem] border border-white/10 bg-[#111214] shadow-2xl sm:rounded-[1.75rem]">
+        <header className="sticky top-0 z-10 flex items-start justify-between border-b border-white/10 bg-[#111214] px-5 py-5 sm:px-8">
           <div>
             <p className="editorial-kicker">Food journal · Serving</p>
             <h2 id="calibration-title" className="editorial-title mt-2 text-3xl">Adjust your portion.</h2>
@@ -62,7 +62,7 @@ const CalibrationPanel: React.FC<CalibrationPanelProps> = ({ currentPortion, onC
             <legend className="mb-3 text-sm font-semibold">How would you like to adjust it?</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {referenceObjects.map(({ value, label, description, Icon }) => (
-                <label key={value} className={`cursor-pointer border p-3 transition-colors ${referenceObject === value ? 'border-botanical bg-sage/50' : 'border-line hover:border-[#71717A]'}`}>
+                <label key={value} className={`cursor-pointer border p-3 transition-colors ${referenceObject === value ? 'border-white bg-white/[0.08]' : 'border-line hover:border-[#71717A]'}`}>
                   <input
                     type="radio"
                     name="reference"
@@ -104,7 +104,7 @@ const CalibrationPanel: React.FC<CalibrationPanelProps> = ({ currentPortion, onC
           </p>
 
           <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
-            <button type="button" onClick={onClose} disabled={loading} className="min-h-11 border border-line px-5 text-sm font-medium transition-colors hover:bg-sage/40 disabled:opacity-50">Cancel</button>
+            <button type="button" onClick={onClose} disabled={loading} className="min-h-11 rounded-full border border-white/10 px-5 text-sm font-medium transition-colors hover:bg-white/[0.06] disabled:opacity-50">Cancel</button>
             <button type="button" onClick={handleSubmit} disabled={loading || !isValid} className="min-h-11 bg-[#F4F4F5] px-6 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8] disabled:cursor-not-allowed disabled:opacity-50">
               {loading ? 'Applying…' : 'Apply adjustment'}
             </button>

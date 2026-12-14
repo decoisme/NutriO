@@ -35,7 +35,7 @@ const DigitalSerenityLandingPage: React.FC<DigitalSerenityLandingPageProps> = ({
             Eat well.<br />
             <span className="text-[#D4D4D8]">Know more.</span>
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-7 text-[#C0C7BE] sm:text-lg sm:leading-8">
+          <p className="mt-6 max-w-lg text-base leading-7 text-[#D4D4D8] sm:text-lg sm:leading-8">
             A simple way to understand what’s on your plate. Scan a meal to explore its food match and estimated nutrition.
           </p>
 
@@ -43,7 +43,7 @@ const DigitalSerenityLandingPage: React.FC<DigitalSerenityLandingPageProps> = ({
             <button
               type="button"
               onClick={onStartScan}
-              className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-[#F4F4F5] px-6 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E4E4E7]"
+              className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#F4F4F5] px-6 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E4E4E7]"
             >
               <Camera aria-hidden="true" size={18} strokeWidth={1.8} />
               Scan your first meal
@@ -54,7 +54,7 @@ const DigitalSerenityLandingPage: React.FC<DigitalSerenityLandingPageProps> = ({
             </span>
           </div>
 
-          <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-xs text-[#B7C0B4]">
+          <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-xs text-[#A1A1AA]">
             <span className="inline-flex items-center gap-2"><Leaf aria-hidden="true" size={14} className="text-[#D4D4D8]" /> Food recognition</span>
             <span className="hidden h-3 w-px bg-white/15 sm:block" aria-hidden="true" />
             <span>Nutrition values are estimates</span>
@@ -62,7 +62,7 @@ const DigitalSerenityLandingPage: React.FC<DigitalSerenityLandingPageProps> = ({
         </div>
 
         <div className="serenity-rise relative mx-auto w-full max-w-[600px] lg:justify-self-end" style={{ animationDelay: '120ms' }}>
-          <div className="relative overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#111214] p-2 shadow-[0_28px_90px_rgba(0,0,0,0.28)]">
+          <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.025] p-2 shadow-[0_28px_90px_rgba(0,0,0,0.28)]">
             <div className="relative aspect-[4/4.35] overflow-hidden rounded-[1.05rem] bg-[#191A1D] sm:aspect-[4/3.7]">
               <img
                 src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1400&q=85"

@@ -12,10 +12,10 @@ python-dotenv>=1.2.4
 # Data validation
 pydantic>=2.14.4
 
-# Image processing (for future ML integration)
+# Image processing
 Pillow>=13.0.0
 
-# ML dependencies (uncomment when model is ready)
-# torch==2.1.0
-# torchvision==0.16.0
-# numpy==1.24.3
+# ML dependencies
+torch==2.5.1
+torchvision==0.20.1
+

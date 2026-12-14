@@ -22,13 +22,13 @@ const MealHistory: React.FC<MealHistoryProps> = ({ meals, onDeleteMeal, onNewSca
     return (
       <section className="py-12 sm:py-20">
         <p className="editorial-kicker">Food journal · Archive</p>
-        <div className="mt-8 max-w-2xl border-y border-line py-12 sm:py-16">
-          <Leaf aria-hidden="true" size={25} strokeWidth={1.4} className="text-botanical" />
+        <div className="mt-8 max-w-2xl rounded-[1.5rem] border border-white/10 bg-white/[0.025] px-6 py-12 sm:px-10 sm:py-16">
+          <Leaf aria-hidden="true" size={25} strokeWidth={1.4} className="text-muted" />
           <h1 className="editorial-title mt-6 text-4xl sm:text-5xl">Your journal starts here.</h1>
           <p className="mt-4 max-w-md text-sm leading-6 text-muted">
             Saved meals will gather here, along with their estimated nutrition details.
           </p>
-          <button type="button" onClick={onNewScan} className="mt-8 inline-flex min-h-12 items-center gap-2 bg-[#F4F4F5] px-6 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8]">
+          <button type="button" onClick={onNewScan} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#F4F4F5] px-6 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8]">
             <ScanLine aria-hidden="true" size={17} /> Scan a meal
           </button>
         </div>
@@ -44,7 +44,7 @@ const MealHistory: React.FC<MealHistoryProps> = ({ meals, onDeleteMeal, onNewSca
           <h1 className="editorial-title mt-3 text-4xl sm:text-5xl">Meals, remembered.</h1>
           <p className="mt-3 text-sm text-muted">{meals.length} saved {meals.length === 1 ? 'entry' : 'entries'}</p>
         </div>
-        <button type="button" onClick={onNewScan} className="inline-flex min-h-11 items-center justify-center gap-2 self-start border border-line px-5 text-sm font-medium text-ink transition-colors hover:bg-sage/50 sm:self-auto">
+        <button type="button" onClick={onNewScan} className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full border border-white/10 bg-white/[0.025] px-5 text-sm font-medium text-ink transition-colors hover:bg-sage/50 sm:self-auto">
           <ScanLine aria-hidden="true" size={16} /> New scan
         </button>
       </div>
@@ -55,14 +55,14 @@ const MealHistory: React.FC<MealHistoryProps> = ({ meals, onDeleteMeal, onNewSca
             <h2 className="text-sm font-semibold tracking-wide">Recent entries</h2>
             <span className="editorial-kicker">Newest first</span>
           </div>
-          <div className="divide-y divide-line border-y border-line">
+          <div className="divide-y divide-white/[0.08] rounded-[1.5rem] border border-white/10 bg-white/[0.02] px-4 sm:px-5">
             {meals.map((meal) => {
               const isExpanded = expandedMeal === meal.id;
               const detailsId = `meal-details-${meal.id}`;
               return (
-                <article key={meal.id} className="py-4 sm:py-5">
+                <article key={meal.id} className="py-4 transition-colors hover:bg-white/[0.02] sm:py-5">
                   <div className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto_auto] sm:gap-5">
-                    <div aria-hidden="true" className="flex aspect-square items-center justify-center bg-sage/60 text-botanical">
+                    <div aria-hidden="true" className="flex aspect-square items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-muted">
                       <Leaf size={20} strokeWidth={1.4} />
                     </div>
                     <button
@@ -118,7 +118,7 @@ const MealHistory: React.FC<MealHistoryProps> = ({ meals, onDeleteMeal, onNewSca
           </div>
         </div>
 
-        <aside className="h-fit border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+        <aside className="h-fit rounded-[1.5rem] border border-white/10 bg-white/[0.025] p-5 sm:p-6">
           <p className="editorial-kicker">Journal totals</p>
           <h2 className="editorial-title mt-3 text-2xl">Across saved entries</h2>
           <p className="mt-2 text-xs leading-5 text-muted">Combined values for all meals currently shown, not a daily target.</p>

@@ -20,7 +20,7 @@
   --space-page: clamp(1.25rem, 4vw, 4rem);
   --radius-control: 0.5rem;
   --radius-panel: 0.75rem;
-  --shadow-subtle: 0 1px 2px rgb(36 39 34 / 4%);
+  --shadow-subtle: 0 8px 28px rgb(0 0 0 / 24%), inset 0 1px 0 rgb(255 255 255 / 2%);
   --motion-fast: 150ms;
 }
 
@@ -71,7 +71,7 @@ button {
 }
 
 .editorial-kicker {
-  color: var(--color-botanical);
+  color: #a1a1aa;
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.16em;

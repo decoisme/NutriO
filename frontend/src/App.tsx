@@ -174,7 +174,7 @@ function App() {
       
       <main id="main-content" className={currentView === 'home' ? 'w-full flex-1' : 'mx-auto w-full max-w-content flex-1 px-4 py-8 sm:px-8 sm:py-12'}>
         {error && currentView !== 'home' && (
-          <div role="alert" className="mb-6 flex gap-3 border border-danger/30 bg-[#271719] p-4 text-danger">
+          <div role="alert" className="mb-6 flex gap-3 rounded-2xl border border-danger/30 bg-[#271719] p-4 text-danger">
             <AlertCircle aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold">We couldn’t complete that</p>
@@ -191,10 +191,10 @@ function App() {
           <div className="space-y-6">
             {/* Mode Toggle */}
             <div className="flex justify-center">
-              <div className="inline-flex rounded-xl bg-raised border border-line p-1 shadow-subtle">
+              <div className="inline-flex rounded-full border border-white/10 bg-white/[0.035] p-1 shadow-subtle backdrop-blur-md">
                 <button
                   onClick={() => setUploadMode('upload')}
-                  className={`flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all ${
+                  className={`flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all ${
                     uploadMode === 'upload'
                       ? 'bg-botanical text-canvas shadow-sm'
                       : 'text-muted hover:text-ink'
@@ -205,7 +205,7 @@ function App() {
                 </button>
                 <button
                   onClick={() => setUploadMode('live')}
-                  className={`flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all ${
+                  className={`flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all ${
                     uploadMode === 'live'
                       ? 'bg-botanical text-canvas shadow-sm'
                       : 'text-muted hover:text-ink'
@@ -263,7 +263,7 @@ function App() {
       </main>
       
       {currentView !== 'home' && (
-        <footer className="mt-12 border-t border-line bg-surface/70 px-4 py-6 text-center text-sm text-muted sm:px-8">
+        <footer className="mt-12 border-t border-white/10 bg-[#09090B]/80 px-4 py-6 backdrop-blur-md text-center text-sm text-muted sm:px-8">
           <p className="font-medium text-ink">NutriO</p>
           <p className="mt-1 text-xs">Nutrition values are estimates and are not medical advice.</p>
         </footer>

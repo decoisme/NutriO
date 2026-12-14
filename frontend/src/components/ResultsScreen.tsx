@@ -25,7 +25,7 @@ const ResultsScreen: React.FC<ResultsScreenProps> = ({ data, onCalibrate, onSave
     <section className="mx-auto max-w-content py-4 sm:py-8">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-botanical">Your scan</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Your scan</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Nutrition overview</h1>
         </div>
         <button type="button" onClick={onNewScan} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-muted transition-colors hover:text-ink disabled:opacity-50">
@@ -35,7 +35,7 @@ const ResultsScreen: React.FC<ResultsScreenProps> = ({ data, onCalibrate, onSave
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:gap-8">
         <div className="min-w-0">
-          <div className="overflow-hidden rounded-2xl bg-raised">
+          <div className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.025]">
             {data.image_preview ? (
               <img src={data.image_preview} alt={`Scanned meal: ${data.prediction.food_name}`} className="image-reveal aspect-[4/3] w-full object-cover" />
             ) : (
@@ -64,7 +64,7 @@ const ResultsScreen: React.FC<ResultsScreenProps> = ({ data, onCalibrate, onSave
           )}
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5 shadow-subtle sm:p-7">
+        <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.035] p-5 shadow-subtle backdrop-blur-md sm:p-7">
           <div className="border-b border-line pb-5">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Identified food</p>
             <h2 className="mt-2 break-words text-2xl font-semibold tracking-tight sm:text-3xl">{data.prediction.food_name}</h2>
@@ -97,7 +97,7 @@ const ResultsScreen: React.FC<ResultsScreenProps> = ({ data, onCalibrate, onSave
                     <span className="tabular-nums font-semibold">{macro.value}<span className="ml-1 text-xs font-normal text-muted">g</span></span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-raised" role="img" aria-label={`${macro.label}: ${macro.value} grams`}>
-                    <div className="h-full rounded-full bg-botanical transition-all duration-300" style={{ width: `${Math.max(3, (macro.value / largestMacro) * 100)}%` }} />
+                    <div className="h-full rounded-full bg-[#D4D4D8] transition-all duration-300" style={{ width: `${Math.max(3, (macro.value / largestMacro) * 100)}%` }} />
                   </div>
                 </div>
               ))}
@@ -118,10 +118,10 @@ const ResultsScreen: React.FC<ResultsScreenProps> = ({ data, onCalibrate, onSave
           </details>
 
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <button type="button" onClick={onSaveMeal} disabled={loading} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F4F4F5] px-4 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8] disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={onSaveMeal} disabled={loading} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#F4F4F5] px-4 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D4D4D8] disabled:cursor-not-allowed disabled:opacity-50">
               <BookmarkPlus aria-hidden="true" size={17} /> Save to history
             </button>
-            <button type="button" onClick={onNewScan} disabled={loading} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-medium transition-colors hover:bg-raised disabled:opacity-50">
+            <button type="button" onClick={onNewScan} disabled={loading} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.025] px-4 text-sm font-medium transition-colors hover:bg-raised disabled:opacity-50">
               <ScanLine aria-hidden="true" size={17} /> Scan another
             </button>
           </div>
