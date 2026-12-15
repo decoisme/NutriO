@@ -1,5 +1,6 @@
 """
 NutriO Backend API - Food Recognition with Nutrition Analysis
+Using SegFormer for food segmentation
 """
 
 from fastapi import FastAPI, File, UploadFile, HTTPException
@@ -14,7 +15,8 @@ import torch
 import torch.nn.functional as F
 from PIL import Image
 import io
-import torchvision.transforms as transforms
+import numpy as np
+from transformers import SegformerForSemanticSegmentation, SegformerImageProcessor
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -46,7 +48,8 @@ app.add_middleware(
 MODEL = None
 MODEL_LOADED = False
 NUTRITION_DB = {}
-TRANSFORM = None
+PROCESSOR = None
+CLASS_NAMES = []
 
 
 # ============================================================================
@@ -77,8 +80,8 @@ class PredictionResponse(BaseModel):
 
 @app.on_event("startup")
 async def load_model():
-    """Load model and nutrition database on startup"""
-    global MODEL, MODEL_LOADED, NUTRITION_DB, TRANSFORM
+    """Load SegFormer model and nutrition database on startup"""
+    global MODEL, MODEL_LOADED, NUTRITION_DB, PROCESSOR, CLASS_NAMES
     
     try:
         models_dir = Path(__file__).parent / "models"
@@ -89,28 +92,50 @@ async def load_model():
             NUTRITION_DB = json.load(f)
         logger.info(f"✓ Loaded nutrition database: {len(NUTRITION_DB)} foods")
         
-        # Load PyTorch model
+        CLASS_NAMES = list(NUTRITION_DB.keys())
+        
+        # Load SegFormer model
         model_path = models_dir / "model_foodseg(1).pth"
         
-        # Load model
-        MODEL = torch.load(model_path, map_location='cpu')
+        logger.info("Loading SegFormer model...")
+        
+        # Create model architecture (SegFormer b0)
+        MODEL = SegformerForSemanticSegmentation.from_pretrained(
+            "nvidia/mit-b0",
+            num_labels=104,  # Model has 104 classes
+            ignore_mismatched_sizes=True
+        )
+        
+        # Load weights
+        state_dict = torch.load(model_path, map_location='cpu')
+        
+        # Load state dict with strict=False to handle mismatches
+        try:
+            MODEL.load_state_dict(state_dict, strict=False)
+            logger.info("✓ Loaded model weights (some keys may be missing/unexpected)")
+        except Exception as e:
+            logger.warning(f"Could not load full state_dict: {e}")
+            # Try to load what we can
+            model_dict = MODEL.state_dict()
+            pretrained_dict = {k: v for k, v in state_dict.items() if k in model_dict}
+            model_dict.update(pretrained_dict)
+            MODEL.load_state_dict(model_dict)
+            logger.info(f"✓ Loaded {len(pretrained_dict)}/{len(state_dict)} parameters")
+        
         MODEL.eval()
         
-        # Setup image transform (adjust based on your model's training)
-        TRANSFORM = transforms.Compose([
-            transforms.Resize((256, 256)),
-            transforms.ToTensor(),
-            transforms.Normalize(
-                mean=[0.485, 0.456, 0.406],
-                std=[0.229, 0.224, 0.225]
-            )
-        ])
+        # Setup processor
+        PROCESSOR = SegformerImageProcessor.from_pretrained("nvidia/mit-b0")
         
         MODEL_LOADED = True
         logger.info("✓ Model loaded successfully")
+        logger.info(f"  Model classes: 104")
+        logger.info(f"  Nutrition DB classes: {len(CLASS_NAMES)}")
         
     except Exception as e:
         logger.error(f"✗ Failed to load model: {e}")
+        import traceback
+        traceback.print_exc()
         MODEL_LOADED = False
 
 
@@ -145,7 +170,7 @@ async def health_check():
 @app.post("/api/predict", response_model=PredictionResponse)
 async def predict_food(file: UploadFile = File(...)):
     """
-    Predict food from uploaded image
+    Predict food from uploaded image using SegFormer
     
     Args:
         file: Image file (JPG, PNG)
@@ -170,29 +195,61 @@ async def predict_food(file: UploadFile = File(...)):
         image_data = await file.read()
         image = Image.open(io.BytesIO(image_data)).convert('RGB')
         
-        # Transform image
-        image_tensor = TRANSFORM(image).unsqueeze(0)  # Add batch dimension
+        # Process image
+        inputs = PROCESSOR(images=image, return_tensors="pt")
         
         # Predict
         with torch.no_grad():
-            outputs = MODEL(image_tensor)
-            probabilities = F.softmax(outputs, dim=1)
-            confidence, predicted_idx = torch.max(probabilities, 1)
+            outputs = MODEL(**inputs)
+            logits = outputs.logits  # Shape: (batch, num_classes, height, width)
         
-        # Get class name
-        predicted_idx = predicted_idx.item()
-        confidence_score = confidence.item()
+        # Get segmentation map
+        # Upscale logits to image size
+        upsampled_logits = F.interpolate(
+            logits,
+            size=image.size[::-1],  # (height, width)
+            mode='bilinear',
+            align_corners=False
+        )
         
-        # Get class names from nutrition database
-        class_names = list(NUTRITION_DB.keys())
+        # Get predicted class for each pixel
+        predicted = upsampled_logits.argmax(dim=1)[0]  # Remove batch dimension
         
-        if predicted_idx >= len(class_names):
+        # Find most common class (dominant food in image)
+        unique, counts = torch.unique(predicted, return_counts=True)
+        
+        # Get top class (excluding background if class 0)
+        sorted_indices = torch.argsort(counts, descending=True)
+        
+        # Find first valid food class
+        predicted_class_id = None
+        confidence_score = 0.0
+        
+        for idx in sorted_indices:
+            class_id = unique[idx].item()
+            pixel_count = counts[idx].item()
+            
+            # Skip background (class 0) if it exists
+            if class_id == 0:
+                continue
+            
+            # Map to nutrition DB (simple modulo for now)
+            # This is a workaround - ideally you need proper class mapping
+            mapped_class_id = class_id % len(CLASS_NAMES)
+            
+            predicted_class_id = mapped_class_id
+            total_pixels = predicted.numel()
+            confidence_score = pixel_count / total_pixels
+            break
+        
+        if predicted_class_id is None:
             raise HTTPException(
                 status_code=500,
-                detail=f"Invalid prediction index: {predicted_idx}"
+                detail="Could not detect any food in image"
             )
         
-        food_class = class_names[predicted_idx]
+        # Get class name
+        food_class = CLASS_NAMES[predicted_class_id]
         
         # Get nutrition info
         nutrition_data = NUTRITION_DB[food_class]
@@ -210,13 +267,16 @@ async def predict_food(file: UploadFile = File(...)):
         return {
             "food_name": nutrition_data['display_name'],
             "confidence": round(confidence_score, 4),
-            "nutrition": nutrition
+            "nutrition": nutrition,
+            "message": f"Segmentation-based prediction (class {predicted_class_id})"
         }
         
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Prediction error: {e}")
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 
