@@ -6,8 +6,8 @@ from huggingface_hub import HfApi, login
 from pathlib import Path
 import os
 
-# Your HF token (will be removed after upload)
-HF_TOKEN = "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"  # Replace if needed
+# Your HF token (get from https://huggingface.co/settings/tokens)
+HF_TOKEN = "YOUR_TOKEN_HERE"  # Replace with your token
 
 # Configuration
 REPO_ID = "decoisme/nutrio-food-model"
