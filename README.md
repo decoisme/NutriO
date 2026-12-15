@@ -2,7 +2,7 @@
 
 🍽️ **AI-Powered Food Recognition & Nutrition Analysis**
 
-Scan food with your camera, get instant nutrition info powered by ResNet50 deep learning and comprehensive Indonesian (TKPI) + Global (USDA) nutrition databases.
+Scan food with your camera, get instant nutrition info powered by deep learning and comprehensive Indonesian (TKPI) + Global (USDA) nutrition databases.
 
 > **Academic Project:** Deep Learning Course (COSC6051001)
 
@@ -10,13 +10,12 @@ Scan food with your camera, get instant nutrition info powered by ResNet50 deep 
 
 ## ✨ Features
 
-- 🤖 **Hybrid Food Recognition** - ResNet50 trained on Food-101 + Indonesian foods
+- 🤖 **AI Food Recognition** - Deep learning model for food classification
 - 🇮🇩 **Indonesian Food Database** - 1,146 local foods from TKPI research database
 - 🌍 **Global Coverage** - USDA FoodData Central for international foods
-- 📊 **Detailed Nutrition** - Calories, macros, vitamins, minerals
-- 🔍 **Visual Explainability** - Grad-CAM heatmaps show what the AI sees
-- 📸 **Multi-Food Detection** - Detect multiple items in one photo
-- ⚡ **Real-time Analysis** - Instant predictions via web or mobile app
+- 📊 **Detailed Nutrition** - Calories, macros, vitamins, minerals (30+ nutrients)
+- 🎯 **Smart Matching** - Fuzzy matching for Indonesian and English food names
+- ⚡ **Real-time API** - Fast predictions via REST API
 
 ---
 
@@ -60,28 +59,28 @@ Frontend will open at `http://localhost:3000`
 
 ## 🎯 TKPI Integration (Indonesian Foods)
 
-**New feature!** NutriO now prioritizes Indonesian food nutrition from academic research database.
+**Automatic nutrition lookup from Indonesian food database!**
 
 ### Quick Setup
 
 ```powershell
 cd backend
-python scripts/setup_tkpi_complete.py
+python scripts/setup_tkpi.py
 ```
 
-**Options:**
-1. **Quick Setup** - Download data + test (5 minutes)
-2. **Full Setup** - Data + image scraping (1-2 hours)
-3. **Complete Setup** - Data + scraping + model training (3-5 hours)
+This will:
+1. ✅ Download TKPI database (1,380 foods)
+2. ✅ Test fuzzy matcher
+3. ✅ Verify API integration
 
 ### What You Get
 
 - ✅ **1,380 foods** from TKPI + MyFCD databases
-- ✅ **30+ Indonesian dishes** (nasi goreng, rendang, gado-gado, etc.)
+- ✅ **30+ nutrients** per food (macros, vitamins, minerals)
 - ✅ **Automatic prioritization** - Indonesian foods use TKPI, others use USDA
 - ✅ **Fuzzy matching** - "nasi goreng" matches "Nasi" with 90% confidence
 
-**Full guide:** [`backend/TKPI_INTEGRATION_GUIDE.md`](backend/TKPI_INTEGRATION_GUIDE.md)
+**Full guide:** [`backend/TKPI_GUIDE.md`](backend/TKPI_GUIDE.md)
 
 ---
 
@@ -93,8 +92,8 @@ python scripts/setup_tkpi_complete.py
 └──────────────────┬──────────────────────────┘
                    ↓
 ┌─────────────────────────────────────────────┐
-│   ResNet50 Deep Learning Model              │
-│   (Food-101 + Indonesian Foods)             │
+│        AI Food Recognition Model            │
+│          (Add your model here)              │
 └──────────────────┬──────────────────────────┘
                    ↓
 ┌─────────────────────────────────────────────┐
@@ -125,18 +124,15 @@ python scripts/setup_tkpi_complete.py
 NutriO/
 ├── backend/                    # FastAPI Python backend
 │   ├── main.py                 # Main API server
-│   ├── tkpi_matcher.py         # Indonesian food matcher
-│   ├── ml_explainability.py    # Grad-CAM visual explanations
-│   ├── multi_food_detection.py # Multi-food detection
+│   ├── tkpi_matcher.py         # Indonesian food nutrition matcher
+│   ├── ml_explainability.py    # Grad-CAM (placeholder for new model)
+│   ├── multi_food_detection.py # Multi-food detection (placeholder)
 │   ├── data/                   # TKPI nutrition database (CSV)
-│   ├── dataset/                # Training images
-│   ├── models/                 # Trained ML models
-│   ├── scripts/                # Setup & training scripts
+│   ├── models/                 # Your trained models go here
+│   ├── scripts/                # Setup scripts
 │   │   ├── download_tkpi.py    # Download TKPI database
-│   │   ├── scrape_indonesian_foods.py  # Image scraper
-│   │   ├── train_hybrid_model.py       # Model training
-│   │   └── setup_tkpi_complete.py      # All-in-one setup
-│   └── TKPI_INTEGRATION_GUIDE.md       # Complete documentation
+│   │   └── setup_tkpi.py       # Complete TKPI setup
+│   └── TKPI_GUIDE.md           # TKPI integration guide
 ├── frontend/                   # React TypeScript frontend
 │   ├── src/
 │   │   ├── components/         # React components
@@ -153,8 +149,7 @@ NutriO/
 
 ### Backend
 - **FastAPI** - High-performance async API
-- **PyTorch** - Deep learning framework
-- **ResNet50** - CNN architecture for image classification
+- **PyTorch** - Deep learning framework (ready for your model)
 - **TKPI Database** - Indonesian food composition (academic research)
 - **USDA API** - Global food nutrition data
 - **Pandas** - Data processing
@@ -166,10 +161,10 @@ NutriO/
 - **Material-UI** - Component library
 - **Axios** - HTTP client
 
-### ML Model
-- **Food-101 Dataset** - 101 international food classes
-- **Indonesian Foods** - 30+ local dishes
-- **Transfer Learning** - Fine-tuned from ImageNet pretrained ResNet50
+### Model (Bring Your Own)
+- Add your trained model to `backend/models/`
+- Update `main.py` with model loading code
+- Supported: PyTorch, TensorFlow, ONNX, etc.
 
 ---
 
@@ -188,10 +183,42 @@ NutriO/
 - **API Key:** Required (free)
 - **License:** Public domain
 
-### Food-101 Dataset
-- **Source:** https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/
-- **Images:** 101,000 (1,000 per class)
-- **Classes:** Pizza, burger, sushi, etc.
+---
+
+## 🧪 Testing
+
+### Test TKPI Integration
+
+```powershell
+cd backend
+python tkpi_matcher.py
+```
+
+**Expected output:**
+```
+Query: nasi goreng
+  ✓ Match: Nasi (confidence: 0.9)
+    Calories: 180.0 kcal
+
+Query: rendang
+  ✓ Match: Rendang sapi, masakan (confidence: 0.9)
+    Calories: 193.0 kcal
+```
+
+### Test API Locally
+
+```powershell
+# Start server
+cd backend
+uvicorn main:app --reload
+
+# Test health endpoint
+curl http://localhost:8000/health
+
+# Test prediction
+curl -X POST http://localhost:8000/api/predict \
+  -F "file=@test_food.jpg"
+```
 
 ---
 
@@ -201,10 +228,9 @@ NutriO/
 
 **Backend:** Hugging Face Spaces (Docker)
 - URL: https://decoisme-nutrio-api.hf.space
-- Status: Running with TKPI integration
+- Status: Running
 
 **Frontend:** Vercel
-- URL: (Update after HF backend ready)
 - Auto-deploy on git push
 
 ### Deploy Backend to HF Spaces
@@ -214,6 +240,9 @@ cd hf_space
 
 # Update code
 cp -r ../backend/* .
+
+# Add your model files
+cp ../backend/models/your_model.pth models/
 
 # Push to HF
 git add .
@@ -237,90 +266,98 @@ git push
 
 ---
 
-## 🧪 Testing
+## 🔌 API Endpoints
 
-### Test TKPI Integration
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | API info |
+| `/health` | GET | Health check |
+| `/api/predict` | POST | Food recognition |
+| `/api/calibrate` | POST | Portion calibration |
+| `/api/nutrition/{food}` | GET | Nutrition lookup |
 
-```powershell
-cd backend
-python tkpi_matcher.py
-```
-
-**Expected output:**
-```
-Query: nasi goreng
-  ✓ Match: Nasi
-    Confidence: 0.9
-    Calories: 180.0 kcal
-
-Query: rendang
-  ✓ Match: Rendang sapi, masakan
-    Confidence: 0.9
-    Calories: 193.0 kcal
-```
-
-### Test API Locally
-
-```powershell
-# Start server
-cd backend
-uvicorn main:app --reload
-
-# Test health endpoint
-curl http://localhost:8000/health
-
-# Test prediction (use actual image)
+**Example request:**
+```bash
 curl -X POST http://localhost:8000/api/predict \
-  -F "file=@test_food.jpg"
+  -H "Content-Type: multipart/form-data" \
+  -F "file=@food_image.jpg"
+```
+
+**Example response:**
+```json
+{
+  "food_name": "Rendang",
+  "confidence": 0.92,
+  "nutrition": {
+    "source": "TKPI",
+    "source_name": "Indonesian Food Composition Database",
+    "is_local_food": true,
+    "calories": 193,
+    "protein": "22.5g",
+    "carbohydrates": "0g",
+    "fat": "12.1g",
+    ...
+  }
+}
 ```
 
 ---
 
-## 📊 Model Performance
+## 🛠️ Adding Your Model
 
-### TKPI Matcher (Nutrition Lookup)
-- **Exact match:** 15-20% (confidence 1.0)
-- **Substring match:** 60-70% (confidence 0.9)
-- **Fuzzy match:** 10-15% (confidence 0.5-0.8)
-- **Average query time:** 10-50ms (1,146 items)
+### Step 1: Add Model Files
 
-### Hybrid ResNet50 Model (Food Recognition)
-- **Food-101 classes:** 70-75% accuracy
-- **Indonesian classes:** 60-80% accuracy (depends on dataset)
-- **Overall accuracy:** 65-78%
-- **Inference time:** 20-50ms (GPU), 200-500ms (CPU)
+Place your model in `backend/models/`:
 
----
-
-## 🛠️ Advanced Usage
-
-### Train Custom Model
-
-```powershell
-cd backend
-
-# 1. Scrape Indonesian food images
-python scripts/scrape_indonesian_foods.py
-
-# 2. Train hybrid model
-python scripts/train_hybrid_model.py
-
-# 3. Update main.py to load hybrid model
-# See TKPI_INTEGRATION_GUIDE.md for code
+```
+backend/models/
+├── your_model.pth          # Your trained model
+├── class_names.json        # List of class names
+└── config.json             # Model configuration (optional)
 ```
 
-### Add New Indonesian Foods
+### Step 2: Update main.py
 
-Edit `scripts/scrape_indonesian_foods.py`:
+Update the `predict_food_real()` function:
 
 ```python
-INDONESIAN_FOODS = [
-    {"name": "your_food", "english": "translation", "max_images": 200},
-    # ... existing foods
-]
+def predict_food_real(image_data: bytes) -> Dict:
+    """Your model inference code here"""
+    
+    # Load image
+    image = Image.open(io.BytesIO(image_data)).convert('RGB')
+    
+    # Preprocess
+    # ... your preprocessing ...
+    
+    # Predict
+    # ... your model inference ...
+    
+    return {
+        "name": predicted_food_name,
+        "confidence": confidence_score
+    }
 ```
 
-Then re-run scraper and training.
+### Step 3: Test
+
+```powershell
+uvicorn main:app --reload
+curl -X POST http://localhost:8000/api/predict -F "file=@test.jpg"
+```
+
+---
+
+## 📊 TKPI Matcher Performance
+
+| Metric | Value |
+|--------|-------|
+| Database size | 1,380 foods |
+| Query time | 10-50ms |
+| Memory usage | ~5MB |
+| Exact match rate | 15-20% |
+| Substring match | 60-70% |
+| Fuzzy match | 10-15% |
 
 ---
 
@@ -329,10 +366,10 @@ Then re-run scraper and training.
 We welcome contributions!
 
 **Ideas:**
-- Add more Indonesian regional foods
-- Improve matching algorithm (embeddings, semantic search)
+- Improve fuzzy matching algorithm
+- Add more Indonesian foods
 - Multi-language support (Bahasa Indonesia)
-- Portion estimation with YOLO
+- Portion estimation
 - Recipe recommendations
 
 **How to contribute:**
@@ -349,14 +386,12 @@ We welcome contributions!
 - **Code:** MIT License
 - **TKPI Data:** CC0 1.0 (cite original research)
 - **USDA Data:** Public domain
-- **Food-101:** Academic/Research use
 
 ---
 
 ## 🙏 Acknowledgments
 
 - **TKPI Database:** Jatim Melaju 2026 Research Team (UNAIR, ITS, UPNVJT)
-- **Food-101 Dataset:** ETH Zurich Computer Vision Lab
 - **USDA FoodData Central:** U.S. Department of Agriculture
 - **Hugging Face:** Free hosting for ML models
 - **Vercel:** Free hosting for frontend
@@ -365,18 +400,15 @@ We welcome contributions!
 
 ## 📝 Changelog
 
-### v1.0.0 (Current)
-- ✅ ResNet50 model on Food-101
+### v1.1.0 (Current - Model Agnostic)
 - ✅ TKPI Indonesian food database integration
 - ✅ USDA API integration
-- ✅ Grad-CAM visual explainability
-- ✅ Multi-food detection
-- ✅ Image scraper for Indonesian foods
-- ✅ Hybrid model training pipeline
+- ✅ Fuzzy matching for food names
+- ✅ Ready for any ML model (PyTorch, TensorFlow, ONNX)
 - ✅ Deployed on HF Spaces + Vercel
 
-### v0.1.0 (Initial)
-- Basic food recognition with Food-101
+### v1.0.0 (Previous)
+- Basic food recognition
 - USDA nutrition lookup only
 
 ---

@@ -257,64 +257,39 @@ def get_default_nutrition() -> Dict:
 
 def predict_food_real(image_data: bytes) -> Dict:
     """
-    Real prediction using trained PyTorch model
+    Real prediction using trained model
+    TODO: Implement with new model
     """
     if not MODEL_LOADED or MODEL is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
     
-    try:
-        # Load image
-        image = Image.open(io.BytesIO(image_data)).convert('RGB')
-        
-        # Preprocess
-        transform = MODEL['transform']
-        image_tensor = transform(image).unsqueeze(0)  # Add batch dimension
-        
-        # Predict
-        device = MODEL['device']
-        model = MODEL['model']
-        
-        with torch.no_grad():
-            image_tensor = image_tensor.to(device)
-            outputs = model(image_tensor)
-            probabilities = torch.nn.functional.softmax(outputs, dim=1)
-            confidence, predicted = torch.max(probabilities, 1)
-        
-        # Get class name
-        class_idx = predicted.item()
-        class_name = MODEL['class_names'][class_idx]
-        confidence_score = confidence.item()
-        
-        # Clean class name (replace underscores with spaces)
-        food_name = class_name.replace('_', ' ').title()
-        
-        return {
-            "name": food_name,
-            "confidence": round(confidence_score, 2)
-        }
-    except Exception as e:
-        logger.error(f"Prediction error: {e}")
-        raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
+    # Placeholder for new model implementation
+    raise HTTPException(status_code=501, detail="Model implementation pending")
 
 
 def predict_food_mock(image_data: bytes) -> Dict:
     """
-    Mock prediction function - fallback when model not loaded
+    Mock prediction function - used when model not loaded
+    Returns random food for testing
     """
     import random
     
     mock_foods = [
+        # Indonesian foods
+        {"name": "Nasi Goreng", "confidence": 0.92},
+        {"name": "Rendang", "confidence": 0.88},
+        {"name": "Gado Gado", "confidence": 0.85},
+        {"name": "Sate Ayam", "confidence": 0.90},
+        
+        # International foods
         {"name": "Pizza", "confidence": 0.92},
         {"name": "Burger", "confidence": 0.88},
         {"name": "Salad", "confidence": 0.85},
-        {"name": "Rice", "confidence": 0.90},
-        {"name": "Apple", "confidence": 0.95},
-        {"name": "Banana", "confidence": 0.93},
-        {"name": "Chicken", "confidence": 0.87},
         {"name": "Pasta", "confidence": 0.89},
     ]
     
     result = random.choice(mock_foods)
+    logger.info(f"Mock prediction: {result['name']}")
     return result
 
 
