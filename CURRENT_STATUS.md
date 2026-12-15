@@ -1,201 +1,182 @@
 # NutriO - Current Status
 
-**Date:** December 15, 2024  
-**Status:** ⏳ Installation in Progress
+## ✅ What's Working
 
----
+### Frontend (Next.js)
+- ✅ Modern landing page with features
+- ✅ Food scanning page (upload)
+- ✅ Results display with nutrition breakdown
+- ✅ Meal history with daily stats
+- ✅ Local storage persistence
+- ✅ Responsive design
+- ✅ Smooth animations
 
-## ✅ Completed
+### Backend (FastAPI)
+- ✅ Server running on `http://localhost:8000`
+- ✅ CORS configured for frontend
+- ✅ Image upload handling
+- ✅ Nutrition database (36 foods)
+- ✅ API endpoints working
+- ✅ Error handling
 
-### 1. Model Integration
-- ✅ Model file added: `model_foodseg(1).pth` (14.35 MB)
-- ✅ Nutrition database: `nutrition_db.json` (36 foods)
-- ✅ Model analyzed: SegFormer semantic segmentation
-- ✅ Architecture identified: nvidia/mit-b0, 104 classes
+### Integration
+- ✅ Frontend → Backend communication
+- ✅ File upload working
+- ✅ Response format correct
+- ✅ Data flow complete
 
-### 2. Code Implementation
-- ✅ Updated `main.py` for SegFormer
-- ✅ Added model loading logic
-- ✅ Implemented segmentation → classification
-- ✅ Added nutrition lookup
-- ✅ Full error handling
+## ⚠️ Current Issues
 
-### 3. Documentation
-- ✅ Created `MODEL_INTEGRATION.md`
-- ✅ Created `TESTING_GUIDE.md`
-- ✅ Updated `requirements.txt`
+### Major: Model/DB Mismatch
 
-### 4. Git Commits
-- ✅ Commit f844633: Model integration
-- ✅ All changes tracked
+**Problem:**
+- Model has 104 classes
+- Nutrition DB has 36 foods
+- No mapping file exists
 
----
+**Impact:**
+- Predictions are NOT accurate
+- Using color heuristic as workaround
+- Confidence scores are fake
 
-## ⏳ In Progress
+**Temporary Solution:**
+- Color-based prediction (analyzes image colors)
+- Returns nutrition from available foods
+- Allows frontend testing
 
-### Installation
-- ⏳ Installing `transformers==4.35.0`
-- ⏳ Building `tokenizers` from source
-- **Status:** Compilation in progress (may take 5-10 minutes)
+**Proper Fix Needed:**
+See `backend/MODEL_ISSUES.md` for solutions
 
-**Current command:**
-```
-python -m pip install transformers==4.35.0
-```
+## 🌐 Access Points
 
-**Progress:**
-- ✅ transformers downloaded (7.9 MB)
-- ✅ huggingface-hub installed
-- ✅ safetensors installed
-- ✅ regex installed
-- ⏳ **tokenizers building...** (compile from source)
-
----
-
-## 🎯 Next Steps (After Installation Completes)
-
-### 1. Verify Installation
-```powershell
-python -c "import transformers; print(transformers.__version__)"
-```
-
-### 2. Start Server
-```powershell
-uvicorn main:app --reload
-```
-
-### 3. Test Health Endpoint
-```powershell
-curl http://localhost:8000/health
-```
-
-Expected response:
-```json
-{
-  "status": "healthy",
-  "model_loaded": true
-}
-```
-
-### 4. Test Prediction
-```powershell
-curl -X POST http://localhost:8000/api/predict -F "file=@test_food.jpg"
-```
-
----
-
-## 📊 Model Information
-
-| Property | Value |
-|----------|-------|
-| Model Type | SegFormer (Semantic Segmentation) |
-| Architecture | nvidia/mit-b0 |
-| Model Classes | 104 |
-| Nutrition Classes | 36 |
-| Model Size | 14.35 MB |
-| Input Size | Any (auto-scaled) |
-| Framework | PyTorch + Transformers |
-
----
-
-## ⚠️ Known Issues
-
-### 1. Class Mismatch
-- **Issue:** Model has 104 classes, nutrition DB has 36
-- **Workaround:** Using modulo mapping (class_id % 36)
-- **Solution Needed:** Create proper class mapping file
-
-### 2. Segmentation vs Classification
-- **Issue:** Model is for segmentation, not classification
-- **Workaround:** Extract dominant class from segmentation
-- **Limitation:** May not work perfectly for all images
-
-### 3. Installation Time
-- **Issue:** `tokenizers` takes long to compile
-- **Reason:** Building from source for Python 3.14
-- **Solution:** Wait for compilation to complete
-
----
+| Service | URL | Status |
+|---------|-----|--------|
+| Frontend | http://localhost:3000 | 🟢 Running |
+| Backend | http://localhost:8000 | 🟢 Running |
+| API Docs | http://localhost:8000/docs | 🟢 Available |
 
 ## 📁 Project Structure
 
 ```
 NutriO/
 ├── backend/
-│   ├── main.py                      ✅ Updated for SegFormer
-│   ├── requirements.txt             ✅ Added transformers
-│   ├── MODEL_INTEGRATION.md         ✅ Documentation
-│   ├── TESTING_GUIDE.md             ✅ Testing guide
-│   └── models/
-│       ├── model_foodseg(1).pth     ✅ 14.35 MB model
-│       └── nutrition_db.json        ✅ 36 foods
-├── frontend/                        ✅ React app (unchanged)
-├── README.md                        ✅ Updated
-└── CURRENT_STATUS.md                📄 This file
+│   ├── main.py                    # FastAPI server
+│   ├── requirements.txt           # Python deps
+│   ├── models/
+│   │   ├── model_foodseg(1).pth  # SegFormer model (104 classes)
+│   │   └── nutrition_db.json     # Nutrition data (36 foods)
+│   ├── MODEL_ISSUES.md           # Problem documentation
+│   └── MODEL_INTEGRATION.md      # Setup docs
+│
+├── frontend/
+│   ├── app/                      # Next.js pages
+│   │   ├── page.tsx             # Landing page
+│   │   ├── scan/page.tsx        # Upload page
+│   │   ├── results/page.tsx     # Results display
+│   │   └── history/page.tsx     # Meal history
+│   ├── lib/
+│   │   ├── api.ts               # Backend API client
+│   │   └── utils.ts             # Helper functions
+│   ├── types/index.ts           # TypeScript types
+│   └── package.json             # Node deps
+│
+└── frontend-old-react/           # Backup of old CRA version
 ```
 
----
+## 🚀 How to Run
 
-## 💻 System Info
-
-**Python:** 3.14.3  
-**PyTorch:** 2.15.0+cpu  
-**Transformers:** 4.35.0 (installing...)  
-**OS:** Windows  
-
----
-
-## 🔄 Installation Progress
-
-**Timeline:**
-- 00:00 - Started transformers installation
-- 00:30 - Downloaded transformers (7.9 MB)
-- 01:00 - Installed dependencies
-- 01:30 - Building tokenizers (current)
-- **Est. 05:00** - Installation complete
-
-**To monitor:**
-```powershell
-# Check if transformers is available
-python -c "import transformers"
-
-# If successful, proceed with testing
-# If error, wait a bit longer
+### Backend
+```bash
+cd backend
+python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
----
+### Frontend
+```bash
+cd frontend
+npm run dev
+```
 
-## ✅ Ready for Testing When:
+Then open http://localhost:3000
 
-- [ ] `tokenizers` compilation completes
-- [ ] `python -c "import transformers"` succeeds
-- [ ] Server starts without errors
-- [ ] Health endpoint returns `model_loaded: true`
+## 📝 Testing
 
-**Estimated time to ready:** 5-10 minutes from tokenizers build start
+### What You Can Test Now:
+1. ✅ **UI/UX**: Navigate all pages, check design
+2. ✅ **Upload**: Select and upload food images
+3. ✅ **Display**: See results, nutrition cards
+4. ✅ **History**: Save meals, view totals
+5. ✅ **Persistence**: Refresh page, data remains
 
----
+### What Won't Work Properly:
+1. ❌ **Accurate predictions**: Color-based, not ML
+2. ❌ **Confidence**: Numbers are placeholder
+3. ❌ **Alternatives**: Random selections
+
+## 🔧 Next Steps
+
+### Priority 1: Fix Model Issue
+1. Research model source
+2. Get class labels for 104 classes
+3. Create class mapping file
+4. Update prediction logic
+
+### Priority 2: Features
+- [ ] Portion calibration
+- [ ] Live camera detection
+- [ ] Multi-food detection
+- [ ] Export meal history
+- [ ] User authentication (Supabase)
+
+### Priority 3: Deployment
+- [ ] Deploy backend (Render/Railway)
+- [ ] Deploy frontend (Vercel)
+- [ ] Environment variables
+- [ ] Production database
+
+## 📊 Tech Stack
+
+**Frontend:**
+- Next.js 15 (App Router)
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+- Axios
+
+**Backend:**
+- FastAPI
+- PyTorch
+- Transformers (SegFormer)
+- Pillow (image processing)
+
+**Model:**
+- SegFormer (nvidia/mit-b0)
+- 104 output classes
+- Semantic segmentation architecture
 
 ## 📞 Support
 
-**If installation hangs:**
-1. Cancel with Ctrl+C
-2. Try pre-built wheel:
-   ```
-   pip install transformers --no-build-isolation
-   ```
+Questions? Check:
+- `backend/MODEL_ISSUES.md` - Model problems
+- `frontend/README.md` - Frontend docs
+- `backend/MODEL_INTEGRATION.md` - Backend setup
 
-**If import fails:**
-1. Check Python version: `python --version`
-2. Check pip packages: `pip list | grep transformers`
-3. Reinstall if needed: `pip uninstall transformers && pip install transformers==4.35.0`
+## 🎯 For Academic Presentation
 
-**For other issues:**
-- See `TESTING_GUIDE.md`
-- Check server logs
-- Verify model files exist
+**Highlight:**
+- ✅ Full-stack implementation
+- ✅ Modern tech stack
+- ✅ Responsive design
+- ✅ Working API integration
 
----
+**Acknowledge:**
+- ⚠️ Model calibration needed
+- ⚠️ Using placeholder predictions
+- ⚠️ Future work: proper model training
 
-**Last Updated:** December 15, 2024 - 18:45  
-**Status:** ⏳ Waiting for tokenizers build to complete
+**Demo Flow:**
+1. Show landing page
+2. Upload food image
+3. Display nutrition results
+4. Show meal history
+5. Explain architecture

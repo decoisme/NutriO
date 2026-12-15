@@ -49,18 +49,20 @@ frontend/.env.production
 # Model artifacts and data
 *.h5
 *.pt
-*.pth
+# *.pth  # Commented - need model for deployment
 *.ckpt
 *.pb
 *.onnx
 *.tflite
 models/weights/
 models/checkpoints/
-backend/models/*.pth
-backend/models/*.pt
+# backend/models/*.pth  # Commented - need model for deployment
+# backend/models/*.pt   # Commented - need model for deployment
 data/raw/
 data/processed/
 data/cache/
+data/food-101/  # Exclude large dataset
+data/*.tar.gz    # Exclude downloaded archives
 
 # Logs
 logs/

@@ -1,14 +1,13 @@
 services:
   - type: web
-    name: nutrio-api
-    env: python
+    name: nutrio-backend
+    runtime: python
     region: singapore
     plan: free
-    buildCommand: cd backend && pip install -r requirements.txt
-    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    buildCommand: "cd backend && pip install -r requirements.txt"
+    startCommand: "cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT"
     envVars:
-      - key: USDA_API_KEY
-        sync: false
       - key: PYTHON_VERSION
-        value: 3.11.0
-    healthCheckPath: /health
+        value: "3.11.0"
+      - key: PORT
+        value: "8000"
