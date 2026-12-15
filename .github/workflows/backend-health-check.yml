@@ -1,0 +1,57 @@
+name: Backend Health Check
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'backend/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'backend/**'
+  schedule:
+    # Run every 6 hours to keep Render service awake
+    - cron: '0 */6 * * *'
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Check Backend Health
+      run: |
+        echo "Testing backend health endpoint..."
+        response=$(curl -s -o /dev/null -w "%{http_code}" https://nutrio-backend-31c2.onrender.com)
+        
+        if [ $response -eq 200 ]; then
+          echo "✅ Backend is healthy (HTTP $response)"
+        else
+          echo "❌ Backend health check failed (HTTP $response)"
+          exit 1
+        fi
+    
+    - name: Check Model Status
+      run: |
+        echo "Checking if model is loaded..."
+        response=$(curl -s https://nutrio-backend-31c2.onrender.com)
+        
+        model_loaded=$(echo $response | grep -o '"model_loaded"[[:space:]]*:[[:space:]]*true')
+        
+        if [ ! -z "$model_loaded" ]; then
+          echo "✅ Model is loaded"
+          echo "Response: $response"
+        else
+          echo "⚠️ Model might not be loaded"
+          echo "Response: $response"
+        fi
+    
+    - name: Test API Documentation
+      run: |
+        echo "Testing API docs endpoint..."
+        response=$(curl -s -o /dev/null -w "%{http_code}" https://nutrio-backend-31c2.onrender.com/docs)
+        
+        if [ $response -eq 200 ]; then
+          echo "✅ API docs accessible (HTTP $response)"
+        else
+          echo "⚠️ API docs returned HTTP $response"
+        fi
