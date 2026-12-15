@@ -20,6 +20,7 @@ from PIL import Image
 import io
 from ml_explainability import GradCAM, image_to_base64
 from multi_food_detection import MultiFoodDetector
+from tkpi_matcher import get_tkpi_matcher
 
 # Load environment variables
 load_dotenv()
@@ -72,6 +73,7 @@ MODEL = None
 MODEL_LOADED = False
 GRADCAM = None  # For visual explainability
 MULTI_DETECTOR = None  # For multi-food detection
+TKPI_MATCHER = None  # For Indonesian food nutrition
 
 
 # ============================================================================
@@ -108,8 +110,55 @@ class CalibrationResponse(BaseModel):
 # ============================================================================
 
 async def fetch_nutrition_from_usda(food_name: str) -> Dict:
-    """Fetch nutrition data from USDA API"""
+    """
+    Fetch nutrition data - prioritizes TKPI (Indonesian) over USDA (Global)
+    
+    Priority:
+    1. TKPI database (Indonesian foods)
+    2. USDA API (Global foods)
+    3. Default fallback
+    """
+    global TKPI_MATCHER
+    
     try:
+        # Initialize TKPI matcher if needed
+        if TKPI_MATCHER is None:
+            TKPI_MATCHER = get_tkpi_matcher()
+        
+        # Try TKPI first (Indonesian food database)
+        logger.info(f"Searching TKPI for: {food_name}")
+        tkpi_nutrition = TKPI_MATCHER.get_nutrition(food_name, threshold=0.5)
+        
+        if tkpi_nutrition:
+            logger.info(f"✓ Found in TKPI: {tkpi_nutrition['matched_name']} (confidence: {tkpi_nutrition['confidence']})")
+            
+            # Format for frontend compatibility
+            return {
+                "source": "TKPI",
+                "source_name": "Indonesian Food Composition Database",
+                "matched_name": tkpi_nutrition['matched_name'],
+                "confidence": tkpi_nutrition['confidence'],
+                "calories": tkpi_nutrition.get('calories', 0),
+                "protein": f"{tkpi_nutrition.get('protein', 0)}g",
+                "carbs": f"{tkpi_nutrition.get('carbohydrates', 0)}g",
+                "fat": f"{tkpi_nutrition.get('fat', 0)}g",
+                "fiber": f"{tkpi_nutrition.get('fiber', 0)}g",
+                "calcium": f"{tkpi_nutrition.get('calcium', 0)}mg",
+                "iron": f"{tkpi_nutrition.get('iron', 0)}mg",
+                "zinc": f"{tkpi_nutrition.get('zinc', 0)}mg",
+                "vitamin_a": f"{tkpi_nutrition.get('vitamin_a', 0)}mcg",
+                "vitamin_c": f"{tkpi_nutrition.get('vitamin_c', 0)}mg",
+                "vitamin_b1": f"{tkpi_nutrition.get('vitamin_b1', 0)}mg",
+                "vitamin_b2": f"{tkpi_nutrition.get('vitamin_b2', 0)}mg",
+                "vitamin_b6": f"{tkpi_nutrition.get('vitamin_b6', 0)}mg",
+                "vitamin_b12": f"{tkpi_nutrition.get('vitamin_b12', 0)}mcg",
+                "serving_size": "100g",
+                "is_local_food": True
+            }
+        
+        logger.info(f"Not found in TKPI, falling back to USDA")
+        
+        # Fallback to USDA API
         # Check if we have mapping
         if food_name.lower() in FOOD_MAPPING:
             fdc_id = FOOD_MAPPING[food_name.lower()]["fdc_id"]
@@ -123,7 +172,11 @@ async def fetch_nutrition_from_usda(food_name: str) -> Dict:
                 
                 if response.status_code == 200:
                     data = response.json()
-                    return parse_usda_nutrition(data)
+                    nutrition = parse_usda_nutrition(data)
+                    nutrition['source'] = 'USDA'
+                    nutrition['source_name'] = 'USDA FoodData Central'
+                    nutrition['is_local_food'] = False
+                    return nutrition
         
         # Fallback: search by name
         async with httpx.AsyncClient() as client:
@@ -140,8 +193,14 @@ async def fetch_nutrition_from_usda(food_name: str) -> Dict:
             if response.status_code == 200:
                 data = response.json()
                 if data.get("foods"):
-                    return parse_usda_nutrition(data["foods"][0])
+                    nutrition = parse_usda_nutrition(data["foods"][0])
+                    nutrition['source'] = 'USDA'
+                    nutrition['source_name'] = 'USDA FoodData Central'
+                    nutrition['is_local_food'] = False
+                    return nutrition
         
+        # Last resort: default
+        logger.warning(f"No nutrition data found for: {food_name}")
         return get_default_nutrition()
         
     except Exception as e:
@@ -184,6 +243,9 @@ def parse_usda_nutrition(usda_data: Dict) -> Dict:
 def get_default_nutrition() -> Dict:
     """Return default nutrition when API fails"""
     return {
+        "source": "default",
+        "source_name": "Default values",
+        "is_local_food": False,
         "calories": 0,
         "protein": "0g",
         "carbs": "0g",
