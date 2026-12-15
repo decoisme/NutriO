@@ -4,13 +4,6 @@
   "installCommand": "npm install",
   "framework": "nextjs",
   "outputDirectory": ".next",
-  "env": {
-    "NEXT_PUBLIC_API_URL": {
-      "description": "Backend API URL",
-      "value": "https://nutrio-backend-31c2.onrender.com",
-      "required": true
-    }
-  },
   "regions": ["sin1"],
   "headers": [
     {
