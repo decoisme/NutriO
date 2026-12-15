@@ -9,7 +9,7 @@ python-multipart==0.0.20
 pillow==11.0.0
 
 # Data & Utils
-pydantic==2.10.6
+pydantic==2.9.2
 python-dotenv==1.0.1
 
 # ML Framework - SegFormer (CPU-only for deployment)
