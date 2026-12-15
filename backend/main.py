@@ -93,7 +93,10 @@ async def load_model():
         logger.info(f"Models directory exists: {models_dir.exists()}")
         
         # Try to download from Hugging Face if not exists
-        model_path = models_dir / "model_foodseg(1).pth"
+        model_path = models_dir / "model_foodseg2.pth"  # Try new model first
+        if not model_path.exists():
+            model_path = models_dir / "model_foodseg(1).pth"  # Fallback to old model
+        
         nutrition_path = models_dir / "nutrition_db.json"
         
         # Check if we need to download from HF
@@ -119,14 +122,27 @@ async def load_model():
             logger.info("This may take 2-3 minutes...")
             try:
                 from huggingface_hub import hf_hub_download
-                downloaded_path = hf_hub_download(
-                    repo_id=hf_repo,
-                    filename="model_foodseg(1).pth",
-                    local_dir=models_dir,
-                    local_dir_use_symlinks=False
-                )
-                model_path = Path(downloaded_path)
-                logger.info("✓ Downloaded model from HF")
+                # Try to download new model first
+                try:
+                    downloaded_path = hf_hub_download(
+                        repo_id=hf_repo,
+                        filename="model_foodseg2.pth",
+                        local_dir=models_dir,
+                        local_dir_use_symlinks=False
+                    )
+                    model_path = Path(downloaded_path)
+                    logger.info("✓ Downloaded model_foodseg2.pth from HF")
+                except Exception as e1:
+                    logger.info(f"model_foodseg2.pth not found, trying model_foodseg(1).pth...")
+                    # Fallback to old model
+                    downloaded_path = hf_hub_download(
+                        repo_id=hf_repo,
+                        filename="model_foodseg(1).pth",
+                        local_dir=models_dir,
+                        local_dir_use_symlinks=False
+                    )
+                    model_path = Path(downloaded_path)
+                    logger.info("✓ Downloaded model_foodseg(1).pth from HF")
             except Exception as e:
                 logger.error(f"Failed to download model from HF: {e}")
         
