@@ -1,26 +1,18 @@
-# FastAPI and server
-fastapi>=0.168.0
-uvicorn[standard]>=0.56.0
-python-multipart>=0.0.34
+# NutriO Backend - Minimal Requirements
 
-# Gradio for HF Spaces
-gradio>=4.44.0
+# Web Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
 
-# HTTP client
-httpx>=0.29.0
-requests>=2.31.0  # For model download script
+# Image Processing
+pillow==10.1.0
 
-# Environment variables
-python-dotenv>=1.2.4
+# Data & Utils
+pydantic==2.5.0
+python-dotenv==1.0.0
 
-# Data validation
-pydantic>=2.14.4
-
-# Image processing
-Pillow>=13.0.0
-opencv-python>=4.8.0  # For multi-food detection and visualization
-
-# ML dependencies (use latest compatible versions)
-torch>=2.15.0
-torchvision>=0.29.2
-
+# Add your ML framework when ready:
+# torch==2.1.0
+# tensorflow==2.15.0
+# onnxruntime==1.16.0

@@ -22,41 +22,30 @@ wheels/
 venv/
 env/
 ENV/
+.venv
 
 # Environment variables
 .env
-
-# ML Models (large files)
-models/*.pth
-models/*.pt
-models/*.h5
-models/*.onnx
-*.pth
-*.pt
-
-# Data (don't commit datasets)
-data/
-*.zip
-*.tar.gz
-
-# Logs
-*.log
-logs/
-
-# Jupyter
-.ipynb_checkpoints/
-*.ipynb
 
 # IDE
 .vscode/
 .idea/
 *.swp
+*.swo
+*~
+.DS_Store
+
+# Model files (large)
+models/*.pth
+models/*.h5
+models/*.onnx
+models/*.pb
+
+# Keep folder structure
+!models/.gitkeep
+
+# Logs
+*.log
 
 # OS
-.DS_Store
 Thumbs.db
-
-# Testing
-.pytest_cache/
-htmlcov/
-.coverage
