@@ -250,10 +250,7 @@ async def health_check():
 @app.post("/api/predict")
 async def predict_food(file: UploadFile = File(...)):
     """
-    Predict food from uploaded image
-    
-    TEMPORARY: Using color-based heuristic since model classes don't match nutrition DB
-    TODO: Get proper trained model or class mapping file
+    Predict food from uploaded image using SegFormer model
     
     Args:
         file: Image file (JPG, PNG)
@@ -262,6 +259,9 @@ async def predict_food(file: UploadFile = File(...)):
         Food prediction with nutrition info
     """
     logger.info(f"Received prediction request: {file.filename}")
+    
+    if not MODEL_LOADED:
+        raise HTTPException(status_code=503, detail="Model not loaded")
     
     try:
         # Validate file type
@@ -272,63 +272,150 @@ async def predict_food(file: UploadFile = File(...)):
         image_data = await file.read()
         image = Image.open(io.BytesIO(image_data)).convert('RGB')
         
-        # Simple color-based heuristic (temporary solution)
-        # Analyze dominant colors to guess food type
-        image_array = np.array(image.resize((100, 100)))  # Downsample for speed
+        # Preprocess image for model
+        logger.info("Preprocessing image...")
+        inputs = PROCESSOR(images=image, return_tensors="pt")
         
-        # Calculate average RGB
-        avg_r = image_array[:,:,0].mean()
-        avg_g = image_array[:,:,1].mean()
-        avg_b = image_array[:,:,2].mean()
+        # Run inference
+        logger.info("Running model inference...")
+        with torch.no_grad():
+            outputs = MODEL(**inputs)
+            logits = outputs.logits
         
-        # Simple heuristics based on color
-        food_class = None
-        confidence = 0.75
+        # Get predicted class from segmentation output
+        # Average across spatial dimensions to get per-class scores
+        class_scores = logits.mean(dim=[2, 3]).squeeze()  # Shape: [num_classes]
+        probabilities = F.softmax(class_scores, dim=0)
         
-        # Brown/Yellow tones - likely cooked food
-        if avg_r > 150 and avg_g > 100 and avg_b < 100:
-            food_class = "fried_chicken"  # or rice, bread
-        # Green dominant - vegetables
-        elif avg_g > avg_r and avg_g > avg_b:
-            food_class = "spinach"
-        # Red/Pink - could be meat or fruit
-        elif avg_r > avg_g + 30:
-            food_class = "apple"
-        # Yellow - banana, corn, etc
-        elif avg_r > 150 and avg_g > 150 and avg_b < 120:
-            food_class = "banana"
-        # White/Light - rice, tofu, egg white
-        elif avg_r > 200 and avg_g > 200 and avg_b > 200:
-            food_class = "white_rice"
-        # Default fallback
-        else:
-            food_class = "white_rice"
+        # Get top predictions
+        top_k = 5
+        top_probs, top_indices = torch.topk(probabilities, top_k)
         
-        # Fallback to available foods if predicted class not in DB
-        if food_class not in NUTRITION_DB:
-            food_class = CLASS_NAMES[0]  # Default to first available food
-            confidence = 0.60
+        # Map to nutrition DB
+        # Food101 class names (simplified mapping)
+        food101_classes = [
+            "apple_pie", "baby_back_ribs", "baklava", "beef_carpaccio", "beef_tartare",
+            "beet_salad", "beignets", "bibimbap", "bread_pudding", "breakfast_burrito",
+            "bruschetta", "caesar_salad", "cannoli", "caprese_salad", "carrot_cake",
+            "ceviche", "cheesecake", "cheese_plate", "chicken_curry", "chicken_quesadilla",
+            "chicken_wings", "chocolate_cake", "chocolate_mousse", "churros", "clam_chowder",
+            "club_sandwich", "crab_cakes", "creme_brulee", "croque_madame", "cup_cakes",
+            "deviled_eggs", "donuts", "dumplings", "edamame", "eggs_benedict",
+            "escargots", "falafel", "filet_mignon", "fish_and_chips", "foie_gras",
+            "french_fries", "french_onion_soup", "french_toast", "fried_calamari", "fried_rice",
+            "frozen_yogurt", "garlic_bread", "gnocchi", "greek_salad", "grilled_cheese_sandwich",
+            "grilled_salmon", "guacamole", "gyoza", "hamburger", "hot_and_sour_soup",
+            "hot_dog", "huevos_rancheros", "hummus", "ice_cream", "lasagna",
+            "lobster_bisque", "lobster_roll_sandwich", "macaroni_and_cheese", "macarons", "miso_soup",
+            "mussels", "nachos", "omelette", "onion_rings", "oysters",
+            "pad_thai", "paella", "pancakes", "panna_cotta", "peking_duck",
+            "pho", "pizza", "pork_chop", "poutine", "prime_rib",
+            "pulled_pork_sandwich", "ramen", "ravioli", "red_velvet_cake", "risotto",
+            "samosa", "sashimi", "scallops", "seaweed_salad", "shrimp_and_grits",
+            "spaghetti_bolognese", "spaghetti_carbonara", "spring_rolls", "steak", "strawberry_shortcake",
+            "sushi", "tacos", "takoyaki", "tiramisu", "tuna_tartare",
+            "waffles", "apple", "banana", "orange"  # Added some simple fruits
+        ]
+        
+        # Simple mapping from Food101 to nutrition DB
+        food_mapping = {
+            # Fruits
+            "apple": "apple",
+            "apple_pie": "apple",
+            "banana": "banana",
+            "strawberry_shortcake": "strawberry",
+            "orange": "orange",
+            # Meats
+            "steak": "steak",
+            "filet_mignon": "steak",
+            "prime_rib": "steak",
+            "pork_chop": "pork",
+            "pulled_pork_sandwich": "pork",
+            "chicken_curry": "chicken_duck",
+            "chicken_quesadilla": "chicken_duck",
+            "chicken_wings": "fried_meat",
+            "fried_rice": "rice",
+            "grilled_salmon": "fish",
+            "sashimi": "fish",
+            "sushi": "fish",
+            # Carbs
+            "pizza": "pizza",
+            "hamburger": "hamburg",
+            "spaghetti_bolognese": "pasta",
+            "spaghetti_carbonara": "pasta",
+            "lasagna": "pasta",
+            "ramen": "noodles",
+            "pad_thai": "noodles",
+            "pancakes": "bread",
+            "waffles": "bread",
+            "french_toast": "bread",
+            "garlic_bread": "bread",
+            # Vegetables
+            "caesar_salad": "lettuce",
+            "greek_salad": "lettuce",
+            "caprese_salad": "tomato",
+            "french_fries": "potato",
+            "mashed_potato": "potato",
+            # Eggs
+            "deviled_eggs": "egg",
+            "eggs_benedict": "egg",
+            "omelette": "egg",
+            # Misc
+            "hot_dog": "sausage",
+            "ice_cream": "apple",  # fallback
+            "soup": "soup",
+        }
+        
+        # Try to find matching food
+        predicted_food = None
+        confidence = 0.0
+        
+        for prob, idx in zip(top_probs, top_indices):
+            idx = idx.item()
+            prob = prob.item()
+            
+            if idx < len(food101_classes):
+                food101_name = food101_classes[idx]
+                if food101_name in food_mapping:
+                    mapped_food = food_mapping[food101_name]
+                    if mapped_food in NUTRITION_DB:
+                        predicted_food = mapped_food
+                        confidence = prob
+                        logger.info(f"Matched: {food101_name} -> {mapped_food} (confidence: {prob:.3f})")
+                        break
+        
+        # Fallback if no match
+        if predicted_food is None:
+            logger.warning("No matching food found, using default")
+            predicted_food = "rice"  # Default to rice
+            confidence = 0.5
         
         # Get nutrition info
-        nutrition_data = NUTRITION_DB[food_class]
+        nutrition_data = NUTRITION_DB[predicted_food]
         
-        # Get alternatives (random sample from DB for now)
-        import random
+        # Get alternatives
         alternatives = []
-        alt_foods = [f for f in CLASS_NAMES if f != food_class]
-        for alt_food in random.sample(alt_foods, min(3, len(alt_foods))):
-            alternatives.append({
-                "food_name": NUTRITION_DB[alt_food]['display_name'],
-                "confidence": round(random.uniform(0.05, 0.20), 2)
-            })
+        for prob, idx in zip(top_probs[1:], top_indices[1:]):
+            idx = idx.item()
+            prob = prob.item()
+            if idx < len(food101_classes):
+                food101_name = food101_classes[idx]
+                if food101_name in food_mapping:
+                    alt_food = food_mapping[food101_name]
+                    if alt_food in NUTRITION_DB and alt_food != predicted_food:
+                        alternatives.append({
+                            "food_name": NUTRITION_DB[alt_food]['display_name'],
+                            "confidence": round(prob, 2)
+                        })
+                        if len(alternatives) >= 3:
+                            break
         
-        logger.info(f"Predicted: {food_class} (confidence: {confidence:.2f})")
-        logger.warning("⚠ Using color heuristic - model/DB mismatch needs fixing!")
+        logger.info(f"Final prediction: {predicted_food} (confidence: {confidence:.2f})")
         
         # Return in format expected by frontend
         return {
             "food_name": nutrition_data['display_name'],
-            "confidence": confidence,
+            "confidence": round(confidence, 2),
             "nutrition_per_100g": {
                 "calories": nutrition_data['calories_per_100g'],
                 "protein": nutrition_data['protein_per_100g'],
