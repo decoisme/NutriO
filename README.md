@@ -1,5 +1,12 @@
 # 🍎 NutriO - AI-Powered Food Recognition & Nutrition Tracker
 
+![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?logo=fastapi&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Backend](https://img.shields.io/badge/Backend-Live-success?logo=render)
+![Status](https://img.shields.io/badge/Status-Production%20Ready-brightgreen)
+
 NutriO adalah aplikasi food recognition berbasis AI yang menggunakan computer vision untuk mengenali makanan dari foto dan memberikan informasi nutrisi lengkap.
 
 ## 🌟 Features
@@ -11,11 +18,23 @@ NutriO adalah aplikasi food recognition berbasis AI yang menggunakan computer vi
 - ⚡ **Real-time Prediction**: Response cepat dengan confidence score
 - 🌐 **Full Stack**: Next.js frontend + FastAPI backend
 
+## 📚 Quick Links
+
+- [🚀 Quick Start Guide](QUICK_START.md) - Deploy dalam 5 menit
+- [🧪 Testing Guide](TESTING.md) - Comprehensive testing documentation
+- [📋 Deployment Status](DEPLOYMENT_STATUS.md) - Detailed deployment info
+- [🛠️ Frontend Deployment](frontend/DEPLOYMENT.md) - Frontend-specific guide
+- [📖 API Documentation](https://nutrio-backend-31c2.onrender.com/docs) - Interactive API docs
+
 ## 🚀 Live Demo
 
-- **Backend API**: [https://nutrio-backend-31c2.onrender.com](https://nutrio-backend-31c2.onrender.com)
-- **API Docs**: [https://nutrio-backend-31c2.onrender.com/docs](https://nutrio-backend-31c2.onrender.com/docs)
-- **Frontend**: [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https://github.com/decoisme/NutriO&project-name=nutrio&root-directory=frontend)
+- **Backend API**: [https://nutrio-backend-31c2.onrender.com](https://nutrio-backend-31c2.onrender.com) ✅ LIVE
+- **API Docs**: [https://nutrio-backend-31c2.onrender.com/docs](https://nutrio-backend-31c2.onrender.com/docs) 📚
+- **Frontend**: Deploy to Vercel ⚡
+
+[![Deploy to Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/decoisme/NutriO&project-name=nutrio&root-directory=frontend&env=NEXT_PUBLIC_API_URL&envDescription=Backend%20API%20URL&envLink=https://nutrio-backend-31c2.onrender.com)
+
+> **Note**: Backend might take ~30s to wake up on first request (Render free tier)
 
 ## 🏗️ Tech Stack
 
@@ -62,6 +81,21 @@ NutriO/
 ```
 
 ## 🔧 Local Development
+
+### Quick Setup
+
+Use the automated setup script:
+
+```powershell
+# Windows PowerShell
+.\dev-setup.ps1 -Install
+```
+
+This will:
+- ✅ Check Python and Node.js installations
+- ✅ Create virtual environments
+- ✅ Install all dependencies
+- ✅ Create environment files
 
 ### Prerequisites
 - Python 3.11+
