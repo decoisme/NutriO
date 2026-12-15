@@ -118,10 +118,8 @@ hf_space/
 # Deployment scripts with tokens
 deploy_to_hf.ps1
 
-# Documentation
+# Documentation (keep only README.md)
 docs/
-*.md
-!README.md
 
 # Temporary files
 *.tmp
