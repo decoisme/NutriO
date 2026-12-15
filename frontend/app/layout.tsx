@@ -5,8 +5,11 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'NutriO - AI-Powered Nutritional Scanner',
-  description: 'Scan your food and get instant nutrition information',
+  title: 'NutriO - AI-Powered Food Recognition',
+  description: 'Scan your food and get instant nutrition information with AI',
+  icons: {
+    icon: '/favicon.ico',
+  },
 }
 
 export default function RootLayout({
