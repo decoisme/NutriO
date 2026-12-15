@@ -273,20 +273,39 @@ async def predict_food(file: UploadFile = File(...)):
         image_data = await file.read()
         image = Image.open(io.BytesIO(image_data)).convert('RGB')
         
+        # Resize image to max 512px to reduce memory usage
+        max_size = 512
+        if max(image.size) > max_size:
+            ratio = max_size / max(image.size)
+            new_size = tuple(int(dim * ratio) for dim in image.size)
+            image = image.resize(new_size, Image.Resampling.LANCZOS)
+            logger.info(f"Resized image to {new_size}")
+        
         # Preprocess image for model
         logger.info("Preprocessing image...")
         inputs = PROCESSOR(images=image, return_tensors="pt")
         
         # Run inference
         logger.info("Running model inference...")
-        with torch.no_grad():
-            outputs = MODEL(**inputs)
-            logits = outputs.logits
+        try:
+            with torch.no_grad():
+                outputs = MODEL(**inputs)
+                logits = outputs.logits
+            logger.info(f"Inference complete. Logits shape: {logits.shape}")
+        except Exception as e:
+            logger.error(f"Inference failed: {e}")
+            raise HTTPException(status_code=500, detail=f"Model inference failed: {str(e)}")
         
         # Get predicted class from segmentation output
         # Average across spatial dimensions to get per-class scores
-        class_scores = logits.mean(dim=[2, 3]).squeeze()  # Shape: [num_classes]
-        probabilities = F.softmax(class_scores, dim=0)
+        try:
+            class_scores = logits.mean(dim=[2, 3]).squeeze()  # Shape: [num_classes]
+            probabilities = F.softmax(class_scores, dim=0)
+            logger.info(f"Computed {len(probabilities)} class probabilities")
+        except Exception as e:
+            logger.error(f"Score computation failed: {e}")
+            logger.error(f"Logits shape: {logits.shape}")
+            raise HTTPException(status_code=500, detail=f"Score computation failed: {str(e)}")
         
         # Get top predictions
         top_k = 5
@@ -413,6 +432,10 @@ async def predict_food(file: UploadFile = File(...)):
         
         logger.info(f"Final prediction: {predicted_food} (confidence: {confidence:.2f})")
         
+        # Cleanup tensors to free memory
+        del inputs, outputs, logits, class_scores, probabilities
+        torch.cuda.empty_cache() if torch.cuda.is_available() else None
+        
         # Return in format expected by frontend
         return {
             "food_name": nutrition_data['display_name'],
@@ -431,8 +454,9 @@ async def predict_food(file: UploadFile = File(...)):
         raise
     except Exception as e:
         logger.error(f"Prediction error: {e}")
+        logger.error(f"Error type: {type(e).__name__}")
         import traceback
-        traceback.print_exc()
+        logger.error(traceback.format_exc())
         raise HTTPException(status_code=500, detail=str(e))
 
 
