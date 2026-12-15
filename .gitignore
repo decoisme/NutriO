@@ -33,6 +33,10 @@ ENV/
 .env
 .env.local
 .env.*.local
+backend/.env
+frontend/.env
+frontend/.env.local
+frontend/.env.production
 
 # IDE
 .vscode/
@@ -71,7 +75,7 @@ tensorboard_logs/
 htmlcov/
 .tox/
 
-# Node.js (if using frontend)
+# Node.js
 node_modules/
 npm-debug.log*
 yarn-debug.log*
@@ -79,6 +83,9 @@ yarn-error.log*
 package-lock.json
 yarn.lock
 .pnpm-debug.log*
+frontend/build/
+frontend/.next/
+frontend/out/
 
 # Build outputs
 *.out
@@ -96,9 +103,27 @@ $RECYCLE.BIN/
 *.cert
 credentials.json
 secrets.yaml
+*_credentials.json
+*.token
 
 # Large files
 *.zip
 *.tar.gz
 *.rar
 *.7z
+
+# Hugging Face Space clone (deployed separately)
+hf_space/
+
+# Deployment scripts with tokens
+deploy_to_hf.ps1
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
