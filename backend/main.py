@@ -33,14 +33,15 @@ app = FastAPI(
 # CORS configuration
 ALLOWED_ORIGINS = [
     "http://localhost:3000",  # Local development
-    "https://*.vercel.app",   # Vercel deployments
-    "*",  # Allow all (change in production)
+    "https://nutrioyeah.vercel.app",  # Production frontend
+    "https://*.vercel.app",   # All Vercel deployments
+    "*",  # Allow all origins
 ]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
+    allow_origins=["*"],  # Allow all origins for now
+    allow_credentials=False,  # Must be False when allow_origins is "*"
     allow_methods=["*"],
     allow_headers=["*"],
 )
