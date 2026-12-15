@@ -11,6 +11,7 @@ from typing import Optional, Dict, List
 from pathlib import Path
 import logging
 import json
+import os
 import torch
 import torch.nn.functional as F
 from PIL import Image
@@ -85,14 +86,51 @@ async def load_model():
     
     try:
         models_dir = Path(__file__).parent / "models"
+        models_dir.mkdir(exist_ok=True)
         
         logger.info("Starting model loading...")
         logger.info(f"Models directory: {models_dir}")
         logger.info(f"Models directory exists: {models_dir.exists()}")
         
-        # Load nutrition database
+        # Try to download from Hugging Face if not exists
+        model_path = models_dir / "model_foodseg(1).pth"
         nutrition_path = models_dir / "nutrition_db.json"
         
+        # Check if we need to download from HF
+        hf_repo = os.getenv("HF_MODEL_REPO")
+        
+        if not nutrition_path.exists() and hf_repo:
+            logger.info(f"Downloading nutrition DB from Hugging Face: {hf_repo}")
+            try:
+                from huggingface_hub import hf_hub_download
+                downloaded_path = hf_hub_download(
+                    repo_id=hf_repo,
+                    filename="nutrition_db.json",
+                    local_dir=models_dir,
+                    local_dir_use_symlinks=False
+                )
+                nutrition_path = Path(downloaded_path)
+                logger.info("✓ Downloaded nutrition DB from HF")
+            except Exception as e:
+                logger.error(f"Failed to download nutrition DB from HF: {e}")
+        
+        if not model_path.exists() and hf_repo:
+            logger.info(f"Downloading model from Hugging Face: {hf_repo}")
+            logger.info("This may take 2-3 minutes...")
+            try:
+                from huggingface_hub import hf_hub_download
+                downloaded_path = hf_hub_download(
+                    repo_id=hf_repo,
+                    filename="model_foodseg(1).pth",
+                    local_dir=models_dir,
+                    local_dir_use_symlinks=False
+                )
+                model_path = Path(downloaded_path)
+                logger.info("✓ Downloaded model from HF")
+            except Exception as e:
+                logger.error(f"Failed to download model from HF: {e}")
+        
+        # Load nutrition database
         if not nutrition_path.exists():
             logger.error(f"Nutrition DB not found at: {nutrition_path}")
             MODEL_LOADED = False
@@ -105,8 +143,6 @@ async def load_model():
         CLASS_NAMES = list(NUTRITION_DB.keys())
         
         # Load SegFormer model
-        model_path = models_dir / "model_foodseg(1).pth"
-        
         if not model_path.exists():
             logger.error(f"Model file not found at: {model_path}")
             # Try alternative name
@@ -116,6 +152,7 @@ async def load_model():
                 logger.info(f"Using alternative model: {alt_path}")
             else:
                 logger.error("No model file found!")
+                logger.error("Please set HF_MODEL_REPO environment variable")
                 MODEL_LOADED = False
                 return
         
